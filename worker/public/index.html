@@ -28,11 +28,7 @@
     .card h2 { font-size: 18px; margin: 0 0 6px; }
     .card p { margin: 0; color: var(--muted); font-size: 15px; }
     h2.section { font-size: 24px; margin: 0 0 16px; letter-spacing: -0.02em; }
-    table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; font-size: 15px; }
-    th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); }
-    th { color: var(--muted); font-weight: 600; font-size: 13px; }
-    tr:last-child td { border-bottom: 0; }
-    .scroll { overflow-x: auto; }
+    a { color: var(--accent); }
     footer { color: var(--muted); font-size: 14px; }
   </style>
 </head>
@@ -41,7 +37,7 @@
     <header>
       <div class="brand">Grantchi</div>
       <h1>Stipendiya, grant va tanlovlar — bir joyda, o‘zbek tilida</h1>
-      <p class="lead">Har kuni yuzlab rasmiy manbalarni ko‘rib chiqamiz, eng muhimlarini o‘zbek tiliga o‘giramiz va sizga mosini ko‘rsatamiz. Muddatni o‘tkazib yubormaslik uchun botda eslatamiz.</p>
+      <p class="lead">Har kuni o‘nlab ishonchli manbalarni kuzatamiz, eng muhimlarini o‘zbek tiliga o‘giramiz va sizga mosini ko‘rsatamiz. Muddatni o‘tkazib yubormaslik uchun botda eslatamiz.</p>
       <div class="cta">
         <a class="btn primary" href="https://t.me/grantchi_bot">Telegramda ochish</a>
         <a class="btn ghost" href="/app/">Katalogni ko‘rish</a>
@@ -56,19 +52,30 @@
     </section>
 
     <section>
-      <h2 class="section">Ariza mavsumlari</h2>
-      <div class="scroll">
-        <table>
-          <thead><tr><th>Dastur</th><th>Davlat</th><th>Odatdagi ariza muddati</th></tr></thead>
-          <tbody>
-            <tr><td>Stipendium Hungaricum</td><td>Vengriya</td><td>Noyabr – yanvar o‘rtasi</td></tr>
-            <tr><td>Türkiye Bursları</td><td>Turkiya</td><td>Yanvar – fevral</td></tr>
-            <tr><td>Global Korea Scholarship (magistratura)</td><td>Janubiy Koreya</td><td>Fevral</td></tr>
-            <tr><td>El-yurt umidi</td><td>Xorijda o‘qish</td><td>Bahor va noyabr</td></tr>
-          </tbody>
-        </table>
+      <h2 class="section">Eng mashhur dasturlar: 2026 yilgi tanlovlar</h2>
+      <div class="grid">
+        <article class="card">
+          <h2>Türkiye Bursları</h2>
+          <p>2026 yilgi ariza: 10-yanvar – 20-fevral. O‘zbekiston fuqarolari uchun 230 tagacha o‘rin. Bakalavr, magistr va PhD, to‘liq grant.</p>
+          <p style="margin-top:8px"><a href="https://ytb.gov.tr/en/news/turkiye-scholarships-2026-applications-are-now-open">YTB</a> · <a href="https://uza.uz/en/posts/quotas-for-uzbekistan-citizens-to-be-increased-under-the-turkiye-burslari-program_785860">UzA</a></p>
+        </article>
+        <article class="card">
+          <h2>Stipendium Hungaricum</h2>
+          <p>2026 yilgi ariza muddati: 15-yanvar. 2026/27 o‘quv yiliga 110 nafar O‘zbekiston fuqarosi tanlangan, kvotani 200 taga oshirish rejalashtirilgan.</p>
+          <p style="margin-top:8px"><a href="https://gov.uz/en/edu/news/view/207779">gov.uz</a></p>
+        </article>
+        <article class="card">
+          <h2>Global Korea Scholarship</h2>
+          <p>Magistratura uchun 2026 yilgi ariza: 12–25-fevral. Bakalavriat tanlovi kuzda. O‘qish, stipendiya, aviachipta va koreys tili kursi.</p>
+          <p style="margin-top:8px"><a href="https://www.mofa.go.kr/us-boston-en/brd/m_4558/view.do?seq=761392">MOFA Korea</a></p>
+        </article>
+        <article class="card">
+          <h2>El-yurt umidi</h2>
+          <p>2026 yilda ikki tur: birinchisi 24-aprelgacha (500 ta kvota), ikkinchisi 1–15-noyabr.</p>
+          <p style="margin-top:8px"><a href="https://uza.uz/ar/posts/el-yurt-umidi-jamgarmasi-1-ochiq-stipendiya-tanlovi-uchun-500-ta-kvota-ajratilgan_840592">UzA</a> · <a href="https://infoedu.uz/el-yurt-umidi-ikkinchi-stipendiya-tanlovi-2026">infoedu</a></p>
+        </article>
       </div>
-      <p class="lead" style="font-size:14px;margin-top:8px">Aniq sanalar har yili o‘zgaradi — Grantchi’da har bir dastur rasmiy sahifasi bilan tekshiriladi.</p>
+      <p class="lead" style="font-size:14px;margin-top:12px">2027 yilgi sanalar dasturlarning rasmiy saytlarida e’lon qilinadi. Grantchi ularni kuzatib boradi va saqlaganlarga muddatdan oldin eslatadi.</p>
     </section>
 
     <footer>Grantchi · grantchi.uz</footer>
