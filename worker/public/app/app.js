@@ -120,7 +120,7 @@ function renderHome() {
   <div class="top"><div class="wrap">
     <div class="row">
       <div><div class="hello">${name ? `Salom, ${h(name)}` : "Salom!"}</div>
-      <div class="title">${picks.length ? `Siz uchun ${picks.length} ta imkoniyat` : "Grantchi"}</div></div>
+      <h1 class="title">${picks.length ? `Siz uchun ${picks.length} ta imkoniyat` : "Grantchi"}</h1></div>
     </div>
     <a class="search" href="#/catalog">${icon.search}<span class="muted">Stipendiya, davlat yoki soha</span></a>
   </div></div>
@@ -132,7 +132,7 @@ function renderHome() {
       <span class="name">${h(top.title)}</span>
       <span class="row"><span class="meta">${h([fundingPhrase(top.funding), top.countries?.map(countryName).join(", ")].filter(Boolean).join(" · "))}</span>
       <span class="pill-gold">${h(dueLabel(top.deadline))}</span></span></a>` : ""}
-    <div class="row"><h2 class="h2">${hasProfile ? "Profilingizga mos" : "Yangi imkoniyatlar"}</h2><a href="#/catalog" style="font-weight:600;text-decoration:none">Barchasi</a></div>
+    <div class="row"><h2 class="h2">${hasProfile ? "Profilingizga mos" : "Yangi imkoniyatlar"}</h2><a class="more-link" href="#/catalog">Barchasi</a></div>
     <div class="list">${(picks.length ? picks : items.filter((i) => !i.locked).slice(0, 10)).map(itemCard).join("") || emptyState("Hozircha imkoniyatlar yo‘q. Tez orada qo‘shiladi.")}</div>
     ${(state.catalog.stories ?? []).length ? `<h2 class="h2">G‘oliblar hikoyasi</h2>
       <div class="list">${state.catalog.stories.slice(0, 3).map((st) => `<figure class="panel" style="margin:0">
@@ -257,6 +257,12 @@ function bindCard(id) {
 async function toggleSave(id) {
   if (!inTelegram) return void (location.hash = "#/saved");
   const s = savedOf(id);
+  const btn = view.querySelector("[data-save]");
+  if (btn) {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.setAttribute("aria-busy", "true");
+  }
   try {
     if (s) {
       await api(`/api/me/saved/${id}`, { method: "DELETE" });
@@ -275,6 +281,10 @@ async function toggleSave(id) {
       location.hash = "#/premium";
     } else if (e.message === "premium_required") location.hash = "#/premium";
     else toast("Xatolik. Keyinroq urinib ko‘ring.");
+    if (btn) {
+      btn.disabled = false;
+      btn.removeAttribute("aria-busy");
+    }
   }
 }
 
@@ -363,12 +373,16 @@ function bindStory() {
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = form.elements;
+    const submit = form.querySelector("button[type=submit]");
+    submit.disabled = true;
     try {
       await api("/api/me/stories", { method: "POST", body: JSON.stringify({ program: f.program.value.trim(), year: Number(f.year.value), text: f.text.value.trim() }) });
       form.reset();
       toast("Rahmat! Hikoyangiz moderatsiyadan keyin chiqadi.");
     } catch (err) {
       toast(err.message === "story_waiting" ? "Oldingi hikoyangiz hali ko‘rib chiqilmoqda." : "Yuborib bo‘lmadi. Matn kamida 40 ta belgi bo‘lsin.");
+    } finally {
+      submit.disabled = false;
     }
   });
 }
@@ -385,6 +399,8 @@ function bindProfile() {
   );
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const submit = form.querySelector("button[type=submit]");
+    submit.disabled = true;
     const level = form.querySelector("input[name=level]:checked")?.value ?? null;
     const countries = [...form.querySelectorAll('[data-country][aria-pressed="true"]')].map((b) => b.dataset.country);
     try {
@@ -394,6 +410,8 @@ function bindProfile() {
       location.hash = "#/";
     } catch {
       toast("Saqlab bo‘lmadi");
+    } finally {
+      submit.disabled = false;
     }
   });
 }

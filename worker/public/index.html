@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { color-scheme: light dark; --bg: #F5F6F3; --card: #FFFFFF; --line: #E4E6E1; --text: #14181F; --muted: #5B6169; --accent: #0B6B58; --gold: #F2B544; }
-    @media (prefers-color-scheme: dark) { :root { --bg: #0F1214; --card: #181C20; --line: #262B31; --text: #E8EAEC; --muted: #A0A6AD; --accent: #2FB393; } }
+    :root { color-scheme: light dark; --bg: #F5F6F3; --card: #FFFFFF; --line: #E4E6E1; --text: #14181F; --muted: #5B6169; --accent: #0B6B58; --on-accent: #FFFFFF; --gold: #F2B544; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0F1214; --card: #181C20; --line: #262B31; --text: #E8EAEC; --muted: #A0A6AD; --accent: #2FB393; --on-accent: #04251D; } }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 Manrope, system-ui, sans-serif; }
     main { max-width: 960px; margin: 0 auto; padding: 48px 16px 64px; display: flex; flex-direction: column; gap: 48px; }
@@ -21,7 +21,10 @@
     .lead { color: var(--muted); max-width: 620px; margin: 0; }
     .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
     .btn { display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 22px; border-radius: 14px; font-weight: 700; text-decoration: none; }
-    .btn.primary { background: var(--accent); color: #FFFFFF; }
+    .btn.primary { background: var(--accent); color: var(--on-accent); }
+    .btn:active { opacity: 0.72; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .card a { display: inline-block; padding: 12px 0; }
     .btn.ghost { border: 1px solid var(--line); color: var(--text); background: var(--card); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }

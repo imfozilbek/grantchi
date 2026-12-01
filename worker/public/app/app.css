@@ -18,6 +18,7 @@
   --hero-muted: #C9CDD3;
   --gold: #F2B544;
   --danger: #B42318;
+  --on-accent: #FFFFFF;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -36,6 +37,7 @@
   --warn-soft: #3A2E12;
   --hero: #1F2429;
   --danger: #F2685A;
+  --on-accent: #04251D;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -55,12 +57,12 @@ h1, h2, h3, p { margin: 0; }
 
 .search { text-decoration: none; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 12px; background: var(--soft); }
 .search svg { width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; flex: none; }
-.search input { flex: 1; border: 0; background: transparent; font: inherit; color: var(--text); outline: none; min-width: 0; }
+.search input { flex: 1; align-self: stretch; border: 0; background: transparent; font: inherit; color: var(--text); outline: none; min-width: 0; }
 
 .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
 .chips::-webkit-scrollbar { display: none; }
-.chip { flex: none; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--card); font-weight: 600; font-size: 14px; white-space: nowrap; }
-.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+.chip { flex: none; height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--card); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 .hero { border-radius: 16px; background: var(--hero); color: var(--hero-text); padding: 16px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; }
 .hero .kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold); }
@@ -78,7 +80,7 @@ h1, h2, h3, p { margin: 0; }
 .tag.lock { background: var(--warn-soft); color: var(--warn); font-weight: 700; }
 .due { font-size: 13px; font-weight: 700; color: var(--warn); white-space: nowrap; }
 
-.btn { height: 52px; border-radius: 14px; border: 0; background: var(--accent); color: #FFFFFF; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 0 18px; }
+.btn { height: 52px; border-radius: 14px; border: 0; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 0 18px; }
 .btn.ghost { background: var(--card); color: var(--text); border: 1px solid var(--line-strong); }
 .btn.link { background: transparent; color: var(--muted); height: 44px; }
 .btn:disabled { opacity: 0.55; cursor: default; }
@@ -91,8 +93,8 @@ h1, h2, h3, p { margin: 0; }
 .fact span:last-child { font-size: 15px; font-weight: 800; }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .panel ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
-.check { display: flex; align-items: flex-start; gap: 10px; min-height: 32px; }
-.check input { width: 20px; height: 20px; accent-color: var(--accent); margin: 1px 0 0; flex: none; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; flex: none; }
 .body { font-size: 15px; line-height: 1.55; }
 .actions { position: sticky; bottom: 72px; background: var(--card); border-top: 1px solid var(--line); padding: 12px 16px; display: flex; gap: 10px; }
 .actions .btn { flex: 1; }
@@ -106,7 +108,7 @@ h1, h2, h3, p { margin: 0; }
 .status { flex: none; height: 26px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; background: var(--soft); color: var(--muted); }
 .status.preparing { background: var(--warn-soft); color: var(--warn); }
 .status.submitted, .status.result { background: var(--accent-soft); color: var(--accent-ink); }
-select.status-select { height: 40px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--card); color: var(--text); font: inherit; padding: 0 10px; }
+select.status-select { height: 44px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--card); color: var(--text); font: inherit; padding: 0 10px; }
 
 fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 legend { font-size: 16px; font-weight: 700; margin-bottom: 10px; padding: 0; }
@@ -129,3 +131,11 @@ legend { font-size: 16px; font-weight: 700; margin-bottom: 10px; padding: 0; }
 .tabs svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); max-width: calc(100% - 32px); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 10; }
 .toast.show { opacity: 1; }
+
+/* UI UX Pro Max pass: focus, press feedback, touch, motion */
+a, button, input, select, textarea, label.option, label.check { touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.btn:active, .chip:active, .icon-btn:active, .item:active, .option:active { opacity: 0.72; }
+.btn, .chip, .icon-btn, .item, .option { transition: opacity 0.12s ease-out, background-color 0.15s ease-out; }
+.more-link { min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; font-weight: 600; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
