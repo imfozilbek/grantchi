@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { HttpError, type Env, nowIso, readJson } from "./http.js";
+import { officialKey } from "./ingest.js";
 
 const jwksByTeam = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
 
@@ -141,10 +142,10 @@ export async function decide(id: number, request: Request, env: Env, moderator: 
       throw new HttpError(400, "invalid card");
     }
     const res = await env.DB.prepare(
-      `UPDATE opportunities SET status = ?, card = ?, title_uz = ?, type = ?, deadline = ?, reviewed_at = ?, reviewed_by = ?, approved_at = ?, updated_at = ?
+      `UPDATE opportunities SET status = ?, card = ?, title_uz = ?, type = ?, deadline = ?, official_key = ?, reviewed_at = ?, reviewed_by = ?, approved_at = ?, updated_at = ?
        WHERE id = ? AND status = 'draft'`,
     )
-      .bind(status, JSON.stringify(card), card.title_uz, card.type, deadline, now, moderator, approvedAt, now, id)
+      .bind(status, JSON.stringify(card), card.title_uz, card.type, deadline, officialKey(card.official_url), now, moderator, approvedAt, now, id)
       .run();
     if (!res.meta.changes) throw new HttpError(409, "not a draft");
   } else {

@@ -42,8 +42,25 @@ export function validDraft(d: unknown): d is IncomingDraft {
   );
 }
 
-/** POST /api/internal/drafts: stores new drafts, ignores ones already known. */
-export async function ingestDrafts(request: Request, env: Env): Promise<{ received: number; inserted: number }> {
+/**
+ * Key of an opportunity's official page, so the same programme reported by several sources
+ * is stored once. Site home pages are too broad to identify one programme and give no key.
+ */
+export function officialKey(url: unknown): string | null {
+  if (typeof url !== "string") return null;
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    const path = u.pathname.replace(/\/+$/, "").toLowerCase();
+    if (!path || path === "/index.html" || path === "/en" || path === "/uz") return null;
+    return `${u.hostname.replace(/^www\./, "").toLowerCase()}${path}`;
+  } catch {
+    return null;
+  }
+}
+
+/** POST /api/internal/drafts: stores new drafts, skipping ones already known by source or by official page. */
+export async function ingestDrafts(request: Request, env: Env): Promise<{ received: number; inserted: number; duplicates: number }> {
   const body = await readJson<{ drafts?: unknown[] }>(request);
   const drafts = body.drafts;
   if (!Array.isArray(drafts) || drafts.length === 0) throw new HttpError(400, "drafts must be a non-empty array");
@@ -51,15 +68,36 @@ export async function ingestDrafts(request: Request, env: Env): Promise<{ receiv
   const bad = drafts.findIndex((d) => !validDraft(d));
   if (bad >= 0) throw new HttpError(400, `invalid draft at index ${bad}`);
 
+  // Drop drafts whose official page is already a live draft or card, or repeats within this batch.
+  const keyed = (drafts as IncomingDraft[]).map((d) => ({ d, key: officialKey(d.card.official_url) }));
+  const keys = [...new Set(keyed.map((x) => x.key).filter((k): k is string => !!k))];
+  const known = new Set<string>();
+  if (keys.length) {
+    const rows = await env.DB.prepare(
+      `SELECT official_key FROM opportunities WHERE official_key IN (${keys.map(() => "?").join(", ")}) AND status IN ('draft', 'approved')`,
+    )
+      .bind(...keys)
+      .all<{ official_key: string }>();
+    for (const r of rows.results) known.add(r.official_key);
+  }
+  const fresh: { d: IncomingDraft; key: string | null }[] = [];
+  for (const x of keyed) {
+    if (x.key && known.has(x.key)) continue;
+    if (x.key) known.add(x.key);
+    fresh.push(x);
+  }
+  const duplicates = drafts.length - fresh.length;
+  if (!fresh.length) return { received: drafts.length, inserted: 0, duplicates };
+
   const now = nowIso();
   const stmt = env.DB.prepare(
     `INSERT INTO opportunities
-       (fingerprint, status, source_id, source_url, source_published_at, collected_at, provider, model, needs_check, title_uz, type, deadline, card, updated_at)
-     VALUES (?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       (fingerprint, status, source_id, source_url, source_published_at, collected_at, provider, model, needs_check, title_uz, type, deadline, card, official_key, updated_at)
+     VALUES (?, 'draft', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (fingerprint) DO NOTHING`,
   );
   const results = await env.DB.batch(
-    (drafts as IncomingDraft[]).map((d) =>
+    fresh.map(({ d, key }) =>
       stmt.bind(
         d.fingerprint,
         d.sourceId,
@@ -73,12 +111,13 @@ export async function ingestDrafts(request: Request, env: Env): Promise<{ receiv
         d.card.type,
         d.card.deadline,
         JSON.stringify(d.card),
+        key,
         now,
       ),
     ),
   );
   const inserted = results.reduce((n, r) => n + (r.meta.changes ?? 0), 0);
-  return { received: drafts.length, inserted };
+  return { received: drafts.length, inserted, duplicates };
 }
 
 interface UsageReport {

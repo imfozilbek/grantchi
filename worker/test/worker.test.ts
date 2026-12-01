@@ -43,7 +43,7 @@ function draft(over: Record<string, unknown> = {}, card: Record<string, unknown>
       deadline: "2027-01-05",
       requirements_uz: [],
       documents_uz: [],
-      official_url: "https://example.org/apply",
+      official_url: `https://example.org/apply/${seq}`,
       ...card,
     },
     ...over,
@@ -89,13 +89,24 @@ describe("POST /api/internal/drafts", () => {
   it("stores drafts once, ignoring repeats", async () => {
     const a = draft();
     const b = draft();
-    expect(await (await ingest({ drafts: [a, b] })).json()).toEqual({ received: 2, inserted: 2 });
-    expect(await (await ingest({ drafts: [a] })).json()).toEqual({ received: 1, inserted: 0 });
+    expect(await (await ingest({ drafts: [a, b] })).json()).toEqual({ received: 2, inserted: 2, duplicates: 0 });
+    expect(await (await ingest({ drafts: [a] })).json()).toEqual({ received: 1, inserted: 0, duplicates: 1 });
 
     const row = await env.DB.prepare("SELECT status, title_uz, type, deadline, needs_check FROM opportunities WHERE fingerprint = ?")
       .bind(a.fingerprint)
       .first();
     expect(row).toEqual({ status: "draft", title_uz: a.card.title_uz, type: "scholarship", deadline: "2027-01-05", needs_check: '["no_deadline"]' });
+  });
+
+  it("stores the same programme from different sources once, by official page", async () => {
+    const page = { official_url: "https://www.example.edu/fellowship/2027/?utm_source=x" };
+    const first = draft({}, page);
+    const again = draft({}, { official_url: "https://example.edu/Fellowship/2027" });
+    const homepage = [draft({}, { official_url: "https://example.edu/" }), draft({}, { official_url: "https://example.edu" })];
+    expect(await (await ingest({ drafts: [first, again] })).json()).toEqual({ received: 2, inserted: 1, duplicates: 1 });
+    expect(await (await ingest({ drafts: [draft({}, page)] })).json()).toEqual({ received: 1, inserted: 0, duplicates: 1 });
+    // Home pages are too broad to tell programmes apart: both are kept.
+    expect(await (await ingest({ drafts: homepage })).json()).toEqual({ received: 2, inserted: 2, duplicates: 0 });
   });
 
   it("validates shape and batch size", async () => {
