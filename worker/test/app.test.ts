@@ -111,6 +111,18 @@ describe("catalog", () => {
     expect(prem.items.find((i) => i.id === fresh)?.locked).toBeUndefined();
   });
 
+  it("hides cards with a broken official link and dates the last good check", async () => {
+    const broken = await approved();
+    const checked = await approved();
+    await env.DB.prepare("UPDATE opportunities SET link_status = 'broken', link_checked_at = ? WHERE id = ?").bind(new Date().toISOString(), broken).run();
+    const when = new Date().toISOString();
+    await env.DB.prepare("UPDATE opportunities SET link_status = 'ok', link_checked_at = ? WHERE id = ?").bind(when, checked).run();
+    const { buildCatalog } = await import("../src/app");
+    const cat = await buildCatalog(env, "premium");
+    expect(cat.items.some((i) => i.id === broken)).toBe(false);
+    expect(cat.items.find((i) => i.id === checked)?.checkedAt).toBe(when);
+  });
+
   it("serves the snapshot from cache, privately", async () => {
     await call("/api/catalog");
     const res = await call("/api/catalog");

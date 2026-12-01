@@ -118,10 +118,10 @@ function toItem(id: number, card: CardJson, approvedAt: string, updatedAt: strin
 export async function buildCatalog(env: Env, tier: "free" | "premium", now = new Date()) {
   const rows = (
     await env.DB.prepare(
-      `SELECT id, card, approved_at, updated_at FROM opportunities WHERE status = 'approved' ORDER BY approved_at DESC, id DESC LIMIT ?`,
+      `SELECT id, card, approved_at, updated_at, link_status, link_checked_at FROM opportunities WHERE status = 'approved' ORDER BY approved_at DESC, id DESC LIMIT ?`,
     )
       .bind(CATALOG_LIMIT)
-      .all<{ id: number; card: string; approved_at: string; updated_at: string }>()
+      .all<{ id: number; card: string; approved_at: string; updated_at: string; link_status: string | null; link_checked_at: string | null }>()
   ).results;
   const today = now.toISOString().slice(0, 10);
   const openUntil = new Date(now.getTime() - FREE_DELAY_DAYS * 86_400_000).toISOString();
@@ -129,8 +129,11 @@ export async function buildCatalog(env: Env, tier: "free" | "premium", now = new
   for (const r of rows) {
     const card = JSON.parse(r.card) as CardJson;
     if (card.deadline && card.deadline < today) continue;
+    // A dead official page would send people nowhere: hide it until a moderator decides.
+    if (r.link_status === "broken") continue;
     const locked = tier === "free" && r.approved_at > openUntil;
-    items.push(toItem(r.id, card, r.approved_at, r.updated_at, locked));
+    const checkedAt = r.link_status === "ok" && r.link_checked_at && r.link_checked_at > r.updated_at ? r.link_checked_at : r.updated_at;
+    items.push(toItem(r.id, card, r.approved_at, checkedAt, locked));
   }
   return { tier, generatedAt: now.toISOString(), freeDelayDays: FREE_DELAY_DAYS, items };
 }
