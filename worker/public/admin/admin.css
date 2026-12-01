@@ -50,3 +50,6 @@ input, textarea, select { display: block; width: 100%; margin-top: 3px; padding:
 .item.readonly .actions { display: none; }
 .item.readonly input, .item.readonly textarea, .item.readonly select { pointer-events: none; opacity: 0.8; }
 #msg { color: var(--muted); min-height: 1.4em; }
+.post-actions { display: flex; gap: 8px; margin-top: 4px; }
+.post { border: 0; border-radius: 6px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; color: #fff; background: var(--accent); }
+.post-actions[hidden] { display: none; }

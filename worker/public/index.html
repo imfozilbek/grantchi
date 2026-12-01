@@ -3,17 +3,75 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Grantchi</title>
+  <title>Grantchi — stipendiya, grant va tanlovlar o‘zbek tilida</title>
+  <meta name="description" content="Xorijda o‘qish uchun stipendiyalar, grantlar, tanlovlar va amaliyotlar bir joyda, o‘zbek tilida. Profilingizga mos tanlov, muddat eslatmalari va hujjatlar ro‘yxati.">
+  <meta property="og:title" content="Grantchi — stipendiya va grantlar o‘zbek tilida">
+  <meta property="og:description" content="Profilingizga mos imkoniyatlar, muddatdan oldin eslatma va har bir dastur uchun hujjatlar ro‘yxati.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { color-scheme: light dark; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; font: 17px/1.5 system-ui, sans-serif; background: #f6f7f9; color: #1c2024; text-align: center; }
-    @media (prefers-color-scheme: dark) { body { background: #111317; color: #e6e8eb; } }
+    :root { color-scheme: light dark; --bg: #F5F6F3; --card: #FFFFFF; --line: #E4E6E1; --text: #14181F; --muted: #5B6169; --accent: #0B6B58; --gold: #F2B544; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0F1214; --card: #181C20; --line: #262B31; --text: #E8EAEC; --muted: #A0A6AD; --accent: #2FB393; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 Manrope, system-ui, sans-serif; }
+    main { max-width: 960px; margin: 0 auto; padding: 48px 16px 64px; display: flex; flex-direction: column; gap: 48px; }
+    .brand { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
+    h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.1; letter-spacing: -0.03em; margin: 12px 0 16px; }
+    .lead { color: var(--muted); max-width: 620px; margin: 0; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 22px; border-radius: 14px; font-weight: 700; text-decoration: none; }
+    .btn.primary { background: var(--accent); color: #FFFFFF; }
+    .btn.ghost { border: 1px solid var(--line); color: var(--text); background: var(--card); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+    .card h2 { font-size: 18px; margin: 0 0 6px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    h2.section { font-size: 24px; margin: 0 0 16px; letter-spacing: -0.02em; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; font-size: 15px; }
+    th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; }
+    tr:last-child td { border-bottom: 0; }
+    .scroll { overflow-x: auto; }
+    footer { color: var(--muted); font-size: 14px; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Grantchi</h1>
-    <p>Stipendiyalar, grantlar va tanlovlar bir joyda. Tez orada.</p>
+    <header>
+      <div class="brand">Grantchi</div>
+      <h1>Stipendiya, grant va tanlovlar — bir joyda, o‘zbek tilida</h1>
+      <p class="lead">Har kuni yuzlab rasmiy manbalarni ko‘rib chiqamiz, eng muhimlarini o‘zbek tiliga o‘giramiz va sizga mosini ko‘rsatamiz. Muddatni o‘tkazib yubormaslik uchun botda eslatamiz.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://t.me/grantchi_bot">Telegramda ochish</a>
+        <a class="btn ghost" href="/app/">Katalogni ko‘rish</a>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="Imkoniyatlar">
+      <div class="card"><h2>Sizga mos tanlov</h2><p>Daraja va davlatlarni belgilang — faqat mos stipendiya va tanlovlar chiqadi.</p></div>
+      <div class="card"><h2>Muddat eslatmalari</h2><p>Saqlangan dasturlar bo‘yicha 30, 7 va 1 kun oldin Telegramga xabar.</p></div>
+      <div class="card"><h2>Hujjatlar ro‘yxati</h2><p>Har bir dastur uchun nima tayyorlash kerak — belgilab boring.</p></div>
+      <div class="card"><h2>Tekshirilgan ma’lumot</h2><p>Har bir kartada rasmiy havola va oxirgi tekshiruv sanasi.</p></div>
+    </section>
+
+    <section>
+      <h2 class="section">Ariza mavsumlari</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Dastur</th><th>Davlat</th><th>Odatdagi ariza muddati</th></tr></thead>
+          <tbody>
+            <tr><td>Stipendium Hungaricum</td><td>Vengriya</td><td>Noyabr – yanvar o‘rtasi</td></tr>
+            <tr><td>Türkiye Bursları</td><td>Turkiya</td><td>Yanvar – fevral</td></tr>
+            <tr><td>Global Korea Scholarship (magistratura)</td><td>Janubiy Koreya</td><td>Fevral</td></tr>
+            <tr><td>El-yurt umidi</td><td>Xorijda o‘qish</td><td>Bahor va noyabr</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="lead" style="font-size:14px;margin-top:8px">Aniq sanalar har yili o‘zgaradi — Grantchi’da har bir dastur rasmiy sahifasi bilan tekshiriladi.</p>
+    </section>
+
+    <footer>Grantchi · grantchi.uz</footer>
   </main>
 </body>
 </html>

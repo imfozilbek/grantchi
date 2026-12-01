@@ -31,7 +31,12 @@
   "vars": {
     // Cloudflare Access protecting /admin and /api/admin/*: team name (<team>.cloudflareaccess.com) and application AUD tag.
     "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": ""
+    "ACCESS_AUD": "",
+    // Mini App address, the bot's @username (without @) and the channel (@name or numeric id) for posts.
+    "APP_URL": "https://grantchi.uz/app/",
+    "BOT_USERNAME": "",
+    "CHANNEL_ID": ""
   }
-  // Secret: INGEST_SECRET (wrangler secret put INGEST_SECRET), shared with the collector as GRANTCHI_INGEST_SECRET.
+  // Secrets (wrangler secret put): INGEST_SECRET (shared with the collector as GRANTCHI_INGEST_SECRET),
+  // BOT_TOKEN (from @BotFather), BOT_WEBHOOK_SECRET (any long random string).
 }

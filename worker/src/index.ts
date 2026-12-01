@@ -1,18 +1,38 @@
 import { decide, listForModeration, requireModerator } from "./admin.js";
+import { catalog, me, save, unsave, updateProfile, updateSaved } from "./app.js";
+import { postToChannel, setupBot, webhook } from "./bot.js";
 import { error, HttpError, json, type Env } from "./http.js";
 import { checkIngestSecret, ingestDrafts, ingestUsage } from "./ingest.js";
 import { runScheduled } from "./scheduled.js";
 
-async function route(request: Request, env: Env): Promise<Response> {
+async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
   const { pathname } = url;
   const method = request.method;
 
-  // Collector (GitHub Actions), bearer secret.
+  // Mini App, signed with Telegram init data.
+  if (pathname === "/api/catalog" && method === "GET") return catalog(request, env, ctx);
+  if (pathname === "/api/me" && method === "GET") return json(await me(request, env));
+  if (pathname === "/api/me/profile" && method === "PUT") return json(await updateProfile(request, env));
+  if (pathname === "/api/me/saved" && method === "POST") return json(await save(request, env));
+  const saved = pathname.match(/^\/api\/me\/saved\/(\d+)$/);
+  if (saved) {
+    if (method === "PATCH") return json(await updateSaved(Number(saved[1]), request, env));
+    if (method === "DELETE") return json(await unsave(Number(saved[1]), request, env));
+  }
+
+  // Telegram bot.
+  if (pathname === "/api/bot/webhook" && method === "POST") {
+    await webhook(request, env);
+    return json({ ok: true });
+  }
+
+  // Collector (GitHub Actions) and one-off setup, bearer secret.
   if (pathname.startsWith("/api/internal/")) {
     await checkIngestSecret(request, env);
     if (method === "POST" && pathname === "/api/internal/drafts") return json(await ingestDrafts(request, env));
     if (method === "POST" && pathname === "/api/internal/ai-usage") return json(await ingestUsage(request, env));
+    if (method === "POST" && pathname === "/api/internal/bot-setup") return json(await setupBot(env));
     return error(404, "not found");
   }
 
@@ -22,6 +42,8 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (method === "GET" && pathname === "/api/admin/opportunities") return json(await listForModeration(url, env));
     const m = pathname.match(/^\/api\/admin\/opportunities\/(\d+)$/);
     if (method === "POST" && m) return json(await decide(Number(m[1]), request, env, moderator));
+    const post = pathname.match(/^\/api\/admin\/opportunities\/(\d+)\/post$/);
+    if (method === "POST" && post) return json(await postToChannel(Number(post[1]), env));
     if (method === "GET" && pathname === "/api/admin/me") return json({ email: moderator });
     return error(404, "not found");
   }
@@ -30,9 +52,9 @@ async function route(request: Request, env: Env): Promise<Response> {
 }
 
 export default {
-  async fetch(request, env, _ctx): Promise<Response> {
+  async fetch(request, env, ctx): Promise<Response> {
     try {
-      return await route(request, env);
+      return await route(request, env, ctx);
     } catch (e) {
       if (e instanceof HttpError) return error(e.status, e.message);
       console.error(e);

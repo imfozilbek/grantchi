@@ -125,6 +125,7 @@ export async function decide(id: number, request: Request, env: Env, moderator: 
   if (body.action !== "approve" && body.action !== "reject") throw new HttpError(400, "action must be approve or reject");
   const status: Status = body.action === "approve" ? "approved" : "rejected";
   const now = nowIso();
+  const approvedAt = status === "approved" ? now : null;
 
   if (body.card !== undefined) {
     const card = body.card as Record<string, unknown>;
@@ -140,17 +141,17 @@ export async function decide(id: number, request: Request, env: Env, moderator: 
       throw new HttpError(400, "invalid card");
     }
     const res = await env.DB.prepare(
-      `UPDATE opportunities SET status = ?, card = ?, title_uz = ?, type = ?, deadline = ?, reviewed_at = ?, reviewed_by = ?, updated_at = ?
+      `UPDATE opportunities SET status = ?, card = ?, title_uz = ?, type = ?, deadline = ?, reviewed_at = ?, reviewed_by = ?, approved_at = ?, updated_at = ?
        WHERE id = ? AND status = 'draft'`,
     )
-      .bind(status, JSON.stringify(card), card.title_uz, card.type, deadline, now, moderator, now, id)
+      .bind(status, JSON.stringify(card), card.title_uz, card.type, deadline, now, moderator, approvedAt, now, id)
       .run();
     if (!res.meta.changes) throw new HttpError(409, "not a draft");
   } else {
     const res = await env.DB.prepare(
-      `UPDATE opportunities SET status = ?, reviewed_at = ?, reviewed_by = ?, updated_at = ? WHERE id = ? AND status = 'draft'`,
+      `UPDATE opportunities SET status = ?, reviewed_at = ?, reviewed_by = ?, approved_at = ?, updated_at = ? WHERE id = ? AND status = 'draft'`,
     )
-      .bind(status, now, moderator, now, id)
+      .bind(status, now, moderator, approvedAt, now, id)
       .run();
     if (!res.meta.changes) throw new HttpError(409, "not a draft");
   }

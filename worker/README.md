@@ -2,18 +2,26 @@
 
 Один Worker со статическими файлами на бесплатном тарифе Cloudflare:
 
-- `/` и `/admin` — статические файлы из `public/`. Они отдаются без вызова Worker и не тратят лимит в 5000 запросов в сутки.
+- `/` (лендинг), `/app/` (Telegram Mini App) и `/admin` — статические файлы из `public/`. Они отдаются без вызова Worker и не тратят лимит в 5000 запросов в сутки.
+- `/api/catalog`, `/api/me*` — API Mini App. Вход по подписи Telegram (`Authorization: tma <initData>`). Каталог — один снимок на тариф (бесплатный или Premium) в Cache API на 10 минут: открытие приложения почти не читает D1.
+- `/api/bot/webhook` — Telegram-бот: `/start` (и ссылки `?start=o<id>` на карточку), `/eslatmalar`, `/profil`, кнопка «Topshirdim» в напоминаниях.
 - `/api/internal/*` — приём черновиков и расхода квот AI от сборщика. Доступ по секрету `INGEST_SECRET`.
 - `/api/admin/*` — API модерации. Доступ через Cloudflare Access: Worker сам проверяет токен Access и отказывает, если Access не настроен.
-- Один cron раз в 10 минут. Сейчас он раз в сутки, после 00:00 UTC, переводит одобренные возможности с прошедшим дедлайном в статус «expired».
+- Один cron раз в 10 минут: отправляет до 40 напоминаний о дедлайнах (за 30, 7 и 1 день, в 09:00 по Ташкенту), а раз в сутки после 00:00 UTC снимает с каталога карточки с прошедшим дедлайном.
+- В админке у одобренной карточки есть кнопка «Kanalga yuborish»: пост в канал со ссылкой на карточку в боте.
+
+## Бесплатно и Premium
+
+- Бесплатно: весь каталог, кроме карточек моложе 7 дней (у них видны только название, тип, страна и срок); до 3 сохранённых возможностей с напоминаниями.
+- Premium (`users.premium_until` в будущем): новые карточки сразу, без лимита сохранённых. Оплата ещё не подключена — решение владельца.
 
 Это Worker, а не Pages Functions: у Pages нет cron.
 
 ## База D1
 
-`migrations/0001_init.sql`:
 - `opportunities`: черновики и одобренные карточки. Поля для фильтров (`status`, `type`, `deadline`, `collected_at`) вынесены в отдельные колонки, и на каждый WHERE и ORDER BY есть индекс.
 - `ai_quota`: одна строка на (провайдер, день).
+- `users`, `saved` (трекер заявок с чек-листом), `reminders` (очередь напоминаний).
 
 Списки отдаются постранично, курсором, без `OFFSET` и `COUNT(*)`.
 
@@ -25,7 +33,8 @@
    - В GitHub, в секретах Actions: `GRANTCHI_INGEST_SECRET` с тем же значением и переменная `GRANTCHI_API_URL` = `https://grantchi.uz`.
 3. Cloudflare Access (Zero Trust, бесплатно до 50 человек): приложение на `grantchi.uz/admin` и `grantchi.uz/api/admin`, доступ по почте модераторов. Его AUD-тег и имя команды вписать в `wrangler.jsonc`: `ACCESS_AUD` и `ACCESS_TEAM_DOMAIN`.
 4. WAF: одно правило ограничения частоты на `/api/*` (на бесплатном тарифе доступно одно правило).
-5. Деплой из CI: в GitHub, в секретах Actions, `CLOUDFLARE_API_TOKEN` (права Workers Scripts, D1, Workers Routes на зону grantchi.uz) и `CLOUDFLARE_ACCOUNT_ID`. После этого каждый пуш в `main` с изменениями в `worker/` проверяет код, применяет миграции и деплоит.
+5. Бот: создать в @BotFather, затем `npx wrangler secret put BOT_TOKEN` и `npx wrangler secret put BOT_WEBHOOK_SECRET` (любая длинная строка). В `wrangler.jsonc` вписать `BOT_USERNAME` и `CHANNEL_ID` (бот должен быть админом канала). В `public/app/app.js` и `public/index.html` заменить `grantchi_bot` на настоящее имя бота. После деплоя один раз: `curl -X POST -H "Authorization: Bearer <INGEST_SECRET>" https://grantchi.uz/api/internal/bot-setup` — webhook, команды и кнопка меню.
+6. Деплой из CI: в GitHub, в секретах Actions, `CLOUDFLARE_API_TOKEN` (права Workers Scripts, D1, Workers Routes на зону grantchi.uz) и `CLOUDFLARE_ACCOUNT_ID`. После этого каждый пуш в `main` с изменениями в `worker/` проверяет код, применяет миграции и деплоит.
 
 ## Локально
 

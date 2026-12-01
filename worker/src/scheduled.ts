@@ -1,3 +1,4 @@
+import { sendDueReminders } from "./bot.js";
 import { type Env, nowIso } from "./http.js";
 
 /**
@@ -14,6 +15,10 @@ export async function runScheduled(scheduledTime: number, env: Env): Promise<str
     const changed = await expireOpportunities(at, env);
     done.push(`expired:${changed}`);
   }
+
+  // Every run: due deadline reminders, at most 40.
+  const sent = await sendDueReminders(env, at);
+  if (sent) done.push(`reminders:${sent}`);
 
   return done;
 }

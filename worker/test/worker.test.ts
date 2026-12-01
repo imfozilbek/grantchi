@@ -177,6 +177,33 @@ describe("admin API", () => {
   });
 });
 
+describe("channel posting", () => {
+  it("posts only approved cards, with a deep link to the bot", async () => {
+    mockAccessCerts();
+    const sent: Record<string, unknown>[] = [];
+    const real = globalThis.fetch;
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (url === `${ISSUER}/cdn-cgi/access/certs`) return Response.json(jwks);
+      if (url.startsWith("https://api.telegram.org/")) {
+        sent.push(JSON.parse(String(init?.body)));
+        return Response.json({ ok: true, result: {} });
+      }
+      return real(input, init);
+    });
+    const d = draft();
+    await ingest({ drafts: [d] });
+    const { id } = (await env.DB.prepare("SELECT id FROM opportunities WHERE fingerprint = ?").bind(d.fingerprint).first<{ id: number }>())!;
+    expect((await admin(`/api/admin/opportunities/${id}/post`, { method: "POST" })).status).toBe(409);
+    await admin(`/api/admin/opportunities/${id}`, { method: "POST", body: JSON.stringify({ action: "approve" }) });
+    expect(await (await admin(`/api/admin/opportunities/${id}/post`, { method: "POST" })).json()).toEqual({ posted: true });
+    expect(sent[0]).toMatchObject({ chat_id: "@grantchi_test" });
+    expect(JSON.stringify(sent[0]?.reply_markup)).toContain(`https://t.me/grantchi_test_bot?start=o${id}`);
+    const row = await env.DB.prepare("SELECT approved_at FROM opportunities WHERE id = ?").bind(id).first<{ approved_at: string | null }>();
+    expect(row?.approved_at).toBeTruthy();
+  });
+});
+
 describe("scheduled", () => {
   it("expires approved opportunities past their deadline once a day", async () => {
     await ingest({ drafts: [draft({}, { deadline: "2026-11-01" }), draft({}, { deadline: "2027-01-01" })] });

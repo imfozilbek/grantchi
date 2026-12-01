@@ -62,6 +62,21 @@ function render(item) {
   form.elements.documents_uz.value = (c.documents_uz ?? []).join("\n");
   form.elements.official_url.value = c.official_url ?? "";
   if (item.status !== "draft") node.classList.add("readonly");
+  if (item.status === "approved") {
+    const box = node.querySelector(".post-actions");
+    box.hidden = false;
+    const btn = box.querySelector(".post");
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      try {
+        await api(`/api/admin/opportunities/${item.id}/post`, { method: "POST" });
+        msg.textContent = "Kanalga yuborildi.";
+      } catch (err) {
+        msg.textContent = `Xato: ${err.message}`;
+        btn.disabled = false;
+      }
+    });
+  }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();

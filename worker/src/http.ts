@@ -3,6 +3,11 @@ export interface Env {
   INGEST_SECRET?: string;
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;
+  BOT_TOKEN?: string;
+  BOT_WEBHOOK_SECRET?: string;
+  APP_URL?: string;
+  CHANNEL_ID?: string;
+  BOT_USERNAME?: string;
 }
 
 export function json(data: unknown, status = 200): Response {
