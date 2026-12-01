@@ -43,6 +43,8 @@ interface Row {
   card: string;
   reviewed_at: string | null;
   reviewed_by: string | null;
+  link_status: string | null;
+  link_checked_at: string | null;
 }
 
 /**
@@ -55,7 +57,7 @@ export async function listForModeration(url: URL, env: Env) {
   const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 20) || 20, 1), 50);
   const cursor = url.searchParams.get("cursor");
 
-  const cols = "id, status, source_id, source_url, source_published_at, collected_at, provider, model, needs_check, card, reviewed_at, reviewed_by";
+  const cols = "id, status, source_id, source_url, source_published_at, collected_at, provider, model, needs_check, card, reviewed_at, reviewed_by, link_status, link_checked_at";
   let rows: Row[];
   if (cursor) {
     const [collectedAt, id] = decodeCursor(cursor);
@@ -92,6 +94,8 @@ export async function listForModeration(url: URL, env: Env) {
       card: JSON.parse(r.card) as Record<string, unknown>,
       reviewedAt: r.reviewed_at,
       reviewedBy: r.reviewed_by,
+      linkStatus: r.link_status,
+      linkCheckedAt: r.link_checked_at,
     })),
     nextCursor: rows.length > limit && last ? encodeCursor(last.collected_at, last.id) : null,
   };
@@ -157,4 +161,16 @@ export async function decide(id: number, request: Request, env: Env, moderator: 
     if (!res.meta.changes) throw new HttpError(409, "not a draft");
   }
   return { id, status };
+}
+
+/** POST /api/admin/opportunities/:id/unpublish — takes an approved card out of the catalog (e.g. its link broke). */
+export async function unpublish(id: number, env: Env, moderator: string) {
+  const now = nowIso();
+  const res = await env.DB.prepare(
+    "UPDATE opportunities SET status = 'rejected', reviewed_at = ?, reviewed_by = ?, updated_at = ? WHERE id = ? AND status = 'approved'",
+  )
+    .bind(now, moderator, now, id)
+    .run();
+  if (!res.meta.changes) throw new HttpError(409, "not approved");
+  return { id, status: "rejected" };
 }

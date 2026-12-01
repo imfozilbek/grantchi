@@ -10,6 +10,7 @@ const TYPES = {
 const FLAGS = {
   no_deadline: "Muddat yo'q", no_official_url: "Rasmiy havola yo'q",
   eligibility_unknown: "Kimlar uchunligi noma'lum", low_confidence: "Model ishonchi past",
+  link_broken: "Rasmiy havola ishlamayapti",
 };
 
 const list = document.getElementById("list");
@@ -42,7 +43,8 @@ function render(item) {
   if (item.reviewedBy) meta.append(` · ${item.reviewedBy}`);
 
   const flags = node.querySelector(".flags");
-  for (const f of item.needsCheck) {
+  const needs = item.linkStatus === "broken" ? [...item.needsCheck, "link_broken"] : item.needsCheck;
+  for (const f of needs) {
     const s = document.createElement("span");
     s.className = "flag";
     s.textContent = FLAGS[f] ?? f;
@@ -65,6 +67,18 @@ function render(item) {
   if (item.status === "approved") {
     const box = node.querySelector(".post-actions");
     box.hidden = false;
+    const off = box.querySelector(".unpublish");
+    off.addEventListener("click", async () => {
+      off.disabled = true;
+      try {
+        await api(`/api/admin/opportunities/${item.id}/unpublish`, { method: "POST" });
+        node.remove();
+        msg.textContent = "Katalogdan olib tashlandi.";
+      } catch (err) {
+        msg.textContent = `Xato: ${err.message}`;
+        off.disabled = false;
+      }
+    });
     const btn = box.querySelector(".post");
     btn.addEventListener("click", async () => {
       btn.disabled = true;

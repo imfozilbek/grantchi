@@ -154,3 +154,33 @@ export async function checkIngestSecret(request: Request, env: Env): Promise<voi
   const [a, b] = await Promise.all([crypto.subtle.digest("SHA-256", enc.encode(given)), crypto.subtle.digest("SHA-256", enc.encode(expected))]);
   if (!crypto.subtle.timingSafeEqual(a, b)) throw new HttpError(401, "unauthorized");
 }
+
+/** GET /api/internal/approved?after=<id>&limit=100 — approved cards' official links, for the weekly link check. */
+export async function listApproved(url: URL, env: Env) {
+  const after = Number(url.searchParams.get("after") ?? 0) || 0;
+  const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 100) || 100, 1), 200);
+  const rows = (
+    await env.DB.prepare("SELECT id, card FROM opportunities WHERE status = 'approved' AND id > ? ORDER BY id LIMIT ?")
+      .bind(after, limit)
+      .all<{ id: number; card: string }>()
+  ).results;
+  return {
+    items: rows.map((r) => ({ id: r.id, officialUrl: (JSON.parse(r.card) as { official_url?: string | null }).official_url ?? null })),
+    next: rows.length === limit ? rows.at(-1)!.id : null,
+  };
+}
+
+/** POST /api/internal/link-checks { results: [{ id, status: "ok" | "broken" | "unknown" }] } */
+export async function saveLinkChecks(request: Request, env: Env) {
+  const body = await readJson<{ results?: unknown }>(request, 50_000);
+  const results = body.results;
+  if (!Array.isArray(results) || results.length === 0 || results.length > MAX_BATCH) throw new HttpError(400, `results must have 1–${MAX_BATCH} items`);
+  const ok = results.every(
+    (r) => r && typeof r === "object" && Number.isSafeInteger((r as { id: unknown }).id) && ["ok", "broken", "unknown"].includes((r as { status: unknown }).status as string),
+  );
+  if (!ok) throw new HttpError(400, "invalid result");
+  const now = nowIso();
+  const stmt = env.DB.prepare("UPDATE opportunities SET link_status = ?, link_checked_at = ? WHERE id = ?");
+  await env.DB.batch((results as { id: number; status: string }[]).map((r) => stmt.bind(r.status, now, r.id)));
+  return { saved: results.length };
+}

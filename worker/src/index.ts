@@ -1,8 +1,8 @@
-import { decide, listForModeration, requireModerator } from "./admin.js";
+import { decide, listForModeration, requireModerator, unpublish } from "./admin.js";
 import { catalog, me, save, unsave, updateProfile, updateSaved } from "./app.js";
 import { postToChannel, setupBot, webhook } from "./bot.js";
 import { error, HttpError, json, type Env } from "./http.js";
-import { checkIngestSecret, ingestDrafts, ingestUsage } from "./ingest.js";
+import { checkIngestSecret, ingestDrafts, ingestUsage, listApproved, saveLinkChecks } from "./ingest.js";
 import { createInvoice } from "./premium.js";
 import { runScheduled } from "./scheduled.js";
 
@@ -35,6 +35,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (method === "POST" && pathname === "/api/internal/drafts") return json(await ingestDrafts(request, env));
     if (method === "POST" && pathname === "/api/internal/ai-usage") return json(await ingestUsage(request, env));
     if (method === "POST" && pathname === "/api/internal/bot-setup") return json(await setupBot(env));
+    if (method === "GET" && pathname === "/api/internal/approved") return json(await listApproved(url, env));
+    if (method === "POST" && pathname === "/api/internal/link-checks") return json(await saveLinkChecks(request, env));
     return error(404, "not found");
   }
 
@@ -46,6 +48,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (method === "POST" && m) return json(await decide(Number(m[1]), request, env, moderator));
     const post = pathname.match(/^\/api\/admin\/opportunities\/(\d+)\/post$/);
     if (method === "POST" && post) return json(await postToChannel(Number(post[1]), env));
+    const unpub = pathname.match(/^\/api\/admin\/opportunities\/(\d+)\/unpublish$/);
+    if (method === "POST" && unpub) return json(await unpublish(Number(unpub[1]), env, moderator));
     if (method === "GET" && pathname === "/api/admin/me") return json({ email: moderator });
     return error(404, "not found");
   }

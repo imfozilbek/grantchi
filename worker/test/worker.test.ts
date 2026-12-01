@@ -215,6 +215,37 @@ describe("channel posting", () => {
   });
 });
 
+describe("link checks", () => {
+  it("pages approved links, stores results and lets a moderator unpublish", async () => {
+    mockAccessCerts();
+    const ds = [draft(), draft(), draft()];
+    await ingest({ drafts: ds });
+    await env.DB.prepare("UPDATE opportunities SET status = 'approved' WHERE fingerprint IN (?, ?, ?)").bind(...ds.map((d) => d.fingerprint)).run();
+    const internal = (path: string, init: RequestInit = {}) => call(path, { ...init, headers: { authorization: "Bearer test-secret" } });
+
+    const ids: number[] = [];
+    let after = 0;
+    for (;;) {
+      const page = (await (await internal(`/api/internal/approved?after=${after}&limit=2`)).json()) as { items: { id: number; officialUrl: string }[]; next: number | null };
+      ids.push(...page.items.map((i) => i.id));
+      if (page.next === null) break;
+      after = page.next;
+    }
+    expect(ids.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    const target = ids.at(-1)!;
+    expect((await internal("/api/internal/link-checks", { method: "POST", body: JSON.stringify({ results: [{ id: target, status: "gone" }] }) })).status).toBe(400);
+    expect(await (await internal("/api/internal/link-checks", { method: "POST", body: JSON.stringify({ results: [{ id: target, status: "broken" }] }) })).json()).toEqual({ saved: 1 });
+
+    const list = (await (await admin("/api/admin/opportunities?status=approved&limit=50")).json()) as { items: { id: number; linkStatus: string | null }[] };
+    expect(list.items.find((i) => i.id === target)?.linkStatus).toBe("broken");
+
+    expect(await (await admin(`/api/admin/opportunities/${target}/unpublish`, { method: "POST" })).json()).toEqual({ id: target, status: "rejected" });
+    expect((await admin(`/api/admin/opportunities/${target}/unpublish`, { method: "POST" })).status).toBe(409);
+  });
+});
+
 describe("scheduled", () => {
   it("expires approved opportunities past their deadline once a day", async () => {
     await ingest({ drafts: [draft({}, { deadline: "2026-11-01" }), draft({}, { deadline: "2027-01-01" })] });
