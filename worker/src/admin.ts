@@ -52,14 +52,24 @@ interface Row {
  * Newest first, keyset pagination on (collected_at, id) — no OFFSET, no COUNT(*).
  */
 export async function listForModeration(url: URL, env: Env) {
-  const status = (url.searchParams.get("status") ?? "draft") as Status;
+  const requested = url.searchParams.get("status") ?? "draft";
+  // "broken": approved cards whose official link died, newest first; the list stays short, so one page.
+  const broken = requested === "broken";
+  const status = (broken ? "approved" : requested) as Status;
   if (!STATUSES.includes(status)) throw new HttpError(400, "unknown status");
   const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 20) || 20, 1), 50);
   const cursor = url.searchParams.get("cursor");
 
   const cols = "id, status, source_id, source_url, source_published_at, collected_at, provider, model, needs_check, card, reviewed_at, reviewed_by, link_status, link_checked_at";
   let rows: Row[];
-  if (cursor) {
+  if (broken) {
+    rows = (
+      await env.DB.prepare(`SELECT ${cols} FROM opportunities WHERE status = 'approved' AND link_status = 'broken' ORDER BY id DESC LIMIT ?`)
+        .bind(limit)
+        .all<Row>()
+    ).results;
+    return { items: rows.map(toModerationItem), nextCursor: null };
+  } else if (cursor) {
     const [collectedAt, id] = decodeCursor(cursor);
     rows = (
       await env.DB.prepare(
@@ -81,23 +91,27 @@ export async function listForModeration(url: URL, env: Env) {
   const page = rows.slice(0, limit);
   const last = page.at(-1);
   return {
-    items: page.map((r) => ({
-      id: r.id,
-      status: r.status,
-      sourceId: r.source_id,
-      sourceUrl: r.source_url,
-      sourcePublishedAt: r.source_published_at,
-      collectedAt: r.collected_at,
-      provider: r.provider,
-      model: r.model,
-      needsCheck: JSON.parse(r.needs_check) as string[],
-      card: JSON.parse(r.card) as Record<string, unknown>,
-      reviewedAt: r.reviewed_at,
-      reviewedBy: r.reviewed_by,
-      linkStatus: r.link_status,
-      linkCheckedAt: r.link_checked_at,
-    })),
+    items: page.map(toModerationItem),
     nextCursor: rows.length > limit && last ? encodeCursor(last.collected_at, last.id) : null,
+  };
+}
+
+function toModerationItem(r: Row) {
+  return {
+    id: r.id,
+    status: r.status,
+    sourceId: r.source_id,
+    sourceUrl: r.source_url,
+    sourcePublishedAt: r.source_published_at,
+    collectedAt: r.collected_at,
+    provider: r.provider,
+    model: r.model,
+    needsCheck: JSON.parse(r.needs_check) as string[],
+    card: JSON.parse(r.card) as Record<string, unknown>,
+    reviewedAt: r.reviewed_at,
+    reviewedBy: r.reviewed_by,
+    linkStatus: r.link_status,
+    linkCheckedAt: r.link_checked_at,
   };
 }
 

@@ -240,6 +240,8 @@ describe("link checks", () => {
 
     const list = (await (await admin("/api/admin/opportunities?status=approved&limit=50")).json()) as { items: { id: number; linkStatus: string | null }[] };
     expect(list.items.find((i) => i.id === target)?.linkStatus).toBe("broken");
+    const brokenTab = (await (await admin("/api/admin/opportunities?status=broken")).json()) as { items: { id: number }[]; nextCursor: null };
+    expect(brokenTab.items.map((i) => i.id)).toEqual([target]);
 
     expect(await (await admin(`/api/admin/opportunities/${target}/unpublish`, { method: "POST" })).json()).toEqual({ id: target, status: "rejected" });
     expect((await admin(`/api/admin/opportunities/${target}/unpublish`, { method: "POST" })).status).toBe(409);
