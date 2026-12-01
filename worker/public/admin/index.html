@@ -17,6 +17,7 @@
     <button data-status="rejected">Rad etilgan</button>
     <button data-status="expired">Muddati o'tgan</button>
     <button data-status="broken">Havola ishlamayapti</button>
+    <button data-status="stories">Hikoyalar</button>
   </nav>
   <main id="list"></main>
   <p id="empty" hidden>Hozircha hech narsa yo'q.</p>
@@ -58,6 +59,17 @@
           <button type="button" class="unpublish">Nashrdan olish</button>
         </div>
       </form>
+    </article>
+  </template>
+
+  <template id="story">
+    <article class="item">
+      <div class="meta"></div>
+      <p class="story-text"></p>
+      <div class="actions">
+        <button type="button" class="approve">Tasdiqlash</button>
+        <button type="button" class="reject">Rad etish</button>
+      </div>
     </article>
   </template>
 

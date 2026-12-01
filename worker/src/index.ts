@@ -5,6 +5,7 @@ import { error, HttpError, json, type Env } from "./http.js";
 import { checkIngestSecret, ingestDrafts, ingestUsage, listApproved, saveLinkChecks } from "./ingest.js";
 import { createInvoice } from "./premium.js";
 import { runScheduled } from "./scheduled.js";
+import { decideStory, listStories, listStoriesForModeration, submitStory } from "./stories.js";
 
 async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
@@ -17,6 +18,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (pathname === "/api/me/profile" && method === "PUT") return json(await updateProfile(request, env));
   if (pathname === "/api/me/saved" && method === "POST") return json(await save(request, env));
   if (pathname === "/api/me/premium/invoice" && method === "POST") return json(await createInvoice(request, env));
+  if (pathname === "/api/me/stories" && method === "POST") return json(await submitStory(request, env));
+  if (pathname === "/api/stories" && method === "GET") return listStories(env, ctx);
   const saved = pathname.match(/^\/api\/me\/saved\/(\d+)$/);
   if (saved) {
     if (method === "PATCH") return json(await updateSaved(Number(saved[1]), request, env));
@@ -51,6 +54,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     const unpub = pathname.match(/^\/api\/admin\/opportunities\/(\d+)\/unpublish$/);
     if (method === "POST" && unpub) return json(await unpublish(Number(unpub[1]), env, moderator));
     if (method === "GET" && pathname === "/api/admin/me") return json({ email: moderator });
+    if (method === "GET" && pathname === "/api/admin/stories") return json(await listStoriesForModeration(url, env));
+    const story = pathname.match(/^\/api\/admin\/stories\/(\d+)$/);
+    if (method === "POST" && story) return json(await decideStory(Number(story[1]), request, env, moderator));
     return error(404, "not found");
   }
 

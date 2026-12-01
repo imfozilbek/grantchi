@@ -126,7 +126,40 @@ function render(item) {
   return node;
 }
 
+function renderStory(st) {
+  const node = document.getElementById("story").content.firstElementChild.cloneNode(true);
+  node.querySelector(".meta").textContent = `${st.author} · ${st.program}, ${st.year} · ${st.createdAt.slice(0, 10)}`;
+  node.querySelector(".story-text").textContent = st.text;
+  for (const [cls, action] of [["approve", "approve"], ["reject", "reject"]]) {
+    node.querySelector(`.${cls}`).addEventListener("click", async () => {
+      try {
+        await api(`/api/admin/stories/${st.id}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action }) });
+        node.remove();
+        msg.textContent = action === "approve" ? "Tasdiqlandi." : "Rad etildi.";
+      } catch (err) {
+        msg.textContent = `Xato: ${err.message}`;
+      }
+    });
+  }
+  return node;
+}
+
+async function loadStories() {
+  list.replaceChildren();
+  more.hidden = true;
+  msg.textContent = "Yuklanmoqda…";
+  try {
+    const data = await api("/api/admin/stories?status=draft");
+    for (const st of data.items) list.append(renderStory(st));
+    empty.hidden = data.items.length > 0;
+    msg.textContent = "";
+  } catch (err) {
+    msg.textContent = `Xato: ${err.message}`;
+  }
+}
+
 async function load(reset) {
+  if (status === "stories") return loadStories();
   if (reset) {
     list.replaceChildren();
     cursor = null;

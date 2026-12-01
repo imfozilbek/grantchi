@@ -134,6 +134,10 @@ function renderHome() {
       <span class="pill-gold">${h(dueLabel(top.deadline))}</span></span></a>` : ""}
     <div class="row"><h2 class="h2">${hasProfile ? "Profilingizga mos" : "Yangi imkoniyatlar"}</h2><a href="#/catalog" style="font-weight:600;text-decoration:none">Barchasi</a></div>
     <div class="list">${(picks.length ? picks : items.filter((i) => !i.locked).slice(0, 10)).map(itemCard).join("") || emptyState("Hozircha imkoniyatlar yo‘q. Tez orada qo‘shiladi.")}</div>
+    ${(state.catalog.stories ?? []).length ? `<h2 class="h2">G‘oliblar hikoyasi</h2>
+      <div class="list">${state.catalog.stories.slice(0, 3).map((st) => `<figure class="panel" style="margin:0">
+        <blockquote style="margin:0" class="body">${h(st.text)}</blockquote>
+        <figcaption class="muted">${h(st.author)} · ${h(st.program)}, ${h(st.year)}</figcaption></figure>`).join("")}</div>` : ""}
     ${lockedNew && !isPremium() ? `<a class="panel" href="#/premium" style="text-decoration:none;color:inherit">
       <b>Yana ${lockedNew} ta yangi imkoniyat</b><span class="muted">Bepul versiyada yangilari ${state.catalog.freeDelayDays} kundan keyin ochiladi. Premium — darhol.</span></a>` : ""}
   </div>`;
@@ -343,10 +347,34 @@ function renderProfile() {
       <button class="btn" type="submit">Saqlash</button>
     </form>
     ${isPremium() ? `<p class="muted">Premium ${h((state.me.user.premiumUntil ?? "").slice(0, 10))} gacha faol.</p>` : `<a class="btn ghost" href="#/premium">Premium haqida</a>`}
+    <form id="story" class="panel">
+      <b>Grant yoki stipendiya yutdingizmi?</b>
+      <span class="muted">Hikoyangizni ulashing — boshqalarga yo‘l ko‘rsatadi. Moderatsiyadan keyin ilovada chiqadi.</span>
+      <label class="muted">Dastur<input name="program" required minlength="3" maxlength="120" class="option" style="width:100%;font:inherit;color:var(--text)"></label>
+      <label class="muted">Yil<input name="year" type="number" required min="2000" max="${new Date().getFullYear() + 1}" value="${new Date().getFullYear()}" class="option" style="width:100%;font:inherit;color:var(--text)"></label>
+      <label class="muted">Hikoya va maslahat<textarea name="text" required minlength="40" maxlength="1500" rows="4" class="option" style="width:100%;font:inherit;color:var(--text);padding:12px;min-height:110px"></textarea></label>
+      <button class="btn ghost" type="submit">Yuborish</button>
+    </form>
   </div>`;
 }
 
+function bindStory() {
+  const form = document.getElementById("story");
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = form.elements;
+    try {
+      await api("/api/me/stories", { method: "POST", body: JSON.stringify({ program: f.program.value.trim(), year: Number(f.year.value), text: f.text.value.trim() }) });
+      form.reset();
+      toast("Rahmat! Hikoyangiz moderatsiyadan keyin chiqadi.");
+    } catch (err) {
+      toast(err.message === "story_waiting" ? "Oldingi hikoyangiz hali ko‘rib chiqilmoqda." : "Yuborib bo‘lmadi. Matn kamida 40 ta belgi bo‘lsin.");
+    }
+  });
+}
+
 function bindProfile() {
+  bindStory();
   const form = document.getElementById("profile");
   if (!form) return;
   form.querySelectorAll("[data-country]").forEach((b) =>

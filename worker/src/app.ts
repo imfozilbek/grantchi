@@ -135,7 +135,17 @@ export async function buildCatalog(env: Env, tier: "free" | "premium", now = new
     const checkedAt = r.link_status === "ok" && r.link_checked_at && r.link_checked_at > r.updated_at ? r.link_checked_at : r.updated_at;
     items.push(toItem(r.id, card, r.approved_at, checkedAt, locked));
   }
-  return { tier, generatedAt: now.toISOString(), freeDelayDays: FREE_DELAY_DAYS, items };
+  // A few approved success stories ride along, so the app needs no extra request for them.
+  const stories = (
+    await env.DB.prepare("SELECT id, author, program, year, text FROM stories WHERE status = 'approved' ORDER BY id DESC LIMIT 5").all<{
+      id: number;
+      author: string;
+      program: string;
+      year: number;
+      text: string;
+    }>()
+  ).results;
+  return { tier, generatedAt: now.toISOString(), freeDelayDays: FREE_DELAY_DAYS, items, stories };
 }
 
 /** GET /api/catalog: one cached snapshot per tier; filtering and matching happen in the app. */
