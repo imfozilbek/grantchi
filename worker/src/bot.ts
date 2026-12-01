@@ -1,13 +1,20 @@
 import { upsertUser } from "./app.js";
 import { HttpError, type Env, nowIso, readJson } from "./http.js";
+import { onPreCheckout, onSuccessfulPayment, type PreCheckout, type SuccessfulPayment } from "./premium.js";
 import { answer, botApi, escapeHtml, sendMessage, type InlineButton } from "./telegram.js";
 
 const appUrl = (env: Env, hash = "") => `${env.APP_URL ?? "https://grantchi.uz/app/"}${hash}`;
 const openAppButton = (env: Env, text = "Ilovani ochish", hash = ""): InlineButton[] => [{ text, web_app: { url: appUrl(env, hash) } }];
 
 interface Update {
-  message?: { chat: { id: number; type: string }; from?: { id: number; first_name?: string; username?: string }; text?: string };
+  message?: {
+    chat: { id: number; type: string };
+    from?: { id: number; first_name?: string; username?: string };
+    text?: string;
+    successful_payment?: SuccessfulPayment;
+  };
   callback_query?: { id: string; from: { id: number; first_name?: string; username?: string }; data?: string };
+  pre_checkout_query?: PreCheckout;
 }
 
 /** POST /api/bot/webhook — Telegram calls it with the secret set in setWebhook. */
@@ -19,7 +26,11 @@ export async function webhook(request: Request, env: Env): Promise<void> {
   if (!crypto.subtle.timingSafeEqual(a, b)) throw new HttpError(401, "unauthorized");
 
   const update = await readJson<Update>(request, 100_000);
-  if (update.message?.from && update.message.chat.type === "private" && update.message.text) {
+  if (update.pre_checkout_query) {
+    await onPreCheckout(env, update.pre_checkout_query);
+  } else if (update.message?.successful_payment && update.message.from) {
+    await onSuccessfulPayment(env, update.message.from.id, update.message.successful_payment);
+  } else if (update.message?.from && update.message.chat.type === "private" && update.message.text) {
     await onMessage(env, update.message.from, update.message.text.trim());
   } else if (update.callback_query) {
     await onCallback(env, update.callback_query);
@@ -163,7 +174,7 @@ export async function setupBot(env: Env) {
     botApi(env.BOT_TOKEN, "setWebhook", {
       url: `${origin}/api/bot/webhook`,
       secret_token: env.BOT_WEBHOOK_SECRET,
-      allowed_updates: ["message", "callback_query"],
+      allowed_updates: ["message", "callback_query", "pre_checkout_query"],
       drop_pending_updates: true,
     }),
     botApi(env.BOT_TOKEN, "setMyCommands", {

@@ -3,6 +3,7 @@ import { catalog, me, save, unsave, updateProfile, updateSaved } from "./app.js"
 import { postToChannel, setupBot, webhook } from "./bot.js";
 import { error, HttpError, json, type Env } from "./http.js";
 import { checkIngestSecret, ingestDrafts, ingestUsage } from "./ingest.js";
+import { createInvoice } from "./premium.js";
 import { runScheduled } from "./scheduled.js";
 
 async function route(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -15,6 +16,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (pathname === "/api/me" && method === "GET") return json(await me(request, env));
   if (pathname === "/api/me/profile" && method === "PUT") return json(await updateProfile(request, env));
   if (pathname === "/api/me/saved" && method === "POST") return json(await save(request, env));
+  if (pathname === "/api/me/premium/invoice" && method === "POST") return json(await createInvoice(request, env));
   const saved = pathname.match(/^\/api\/me\/saved\/(\d+)$/);
   if (saved) {
     if (method === "PATCH") return json(await updateSaved(Number(saved[1]), request, env));

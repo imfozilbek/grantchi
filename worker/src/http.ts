@@ -7,6 +7,7 @@ export interface Env {
   BOT_WEBHOOK_SECRET?: string;
   APP_URL?: string;
   CHANNEL_ID?: string;
+  PREMIUM_STARS?: string;
   BOT_USERNAME?: string;
 }
 

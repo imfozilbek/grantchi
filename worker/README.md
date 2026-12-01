@@ -13,7 +13,8 @@
 ## Бесплатно и Premium
 
 - Бесплатно: весь каталог, кроме карточек моложе 7 дней (у них видны только название, тип, страна и срок); до 3 сохранённых возможностей с напоминаниями.
-- Premium (`users.premium_until` в будущем): новые карточки сразу, без лимита сохранённых. Оплата ещё не подключена — решение владельца.
+- Premium (`users.premium_until` в будущем): новые карточки сразу, без лимита сохранённых.
+- Оплата — подписка Telegram Stars на 30 дней (`/api/me/premium/invoice`, `pre_checkout_query`, `successful_payment` в webhook). **Выключена**, пока в `wrangler.jsonc` не задан `PREMIUM_STARS` (цена в Stars). Включать или нет и по какой цене — решение владельца; анализ предлагает около 100 Stars ([docs/market.md](../docs/market.md)).
 
 Это Worker, а не Pages Functions: у Pages нет cron.
 

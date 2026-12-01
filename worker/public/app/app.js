@@ -384,8 +384,32 @@ function renderPremium() {
     <div class="list" style="gap:12px">${perks.map(([t, d]) => `<div class="perk"><i>${icon.check}</i><span><b>${h(t)}</b><br><span class="muted">${h(d)}</span></span></div>`).join("")}</div>
     ${isPremium()
       ? `<div class="panel"><b>Premium faol</b><span class="muted">${h((state.me.user.premiumUntil ?? "").slice(0, 10))} gacha.</span></div>`
-      : `<div class="panel"><b>To‘lov tez orada ishga tushadi</b><span class="muted">Hozircha bepul versiyadan foydalaning — eslatmalar va hujjatlar ro‘yxati ishlaydi.</span></div>`}
+      : state.me?.premiumStars && tg?.openInvoice
+        ? `<button class="btn" data-buy>Telegram Stars bilan ochish — ${state.me.premiumStars} Stars / 30 kun</button>
+           <span class="muted">Obuna har 30 kunda yangilanadi. Telegram sozlamalarida istalgan vaqt bekor qilasiz.</span>`
+        : `<div class="panel"><b>To‘lov tez orada ishga tushadi</b><span class="muted">Hozircha bepul versiyadan foydalaning — eslatmalar va hujjatlar ro‘yxati ishlaydi.</span></div>`}
   </div>`;
+}
+
+function bindPremium() {
+  view.querySelector("[data-buy]")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      const { link } = await api("/api/me/premium/invoice", { method: "POST", body: "{}" });
+      tg.openInvoice(link, async (status) => {
+        btn.disabled = false;
+        if (status !== "paid") return;
+        haptic("heavy");
+        toast("Premium faollashdi!");
+        // The bot confirms the payment through the webhook; reload the profile and the full catalog.
+        setTimeout(() => load().then(render), 1500);
+      });
+    } catch {
+      btn.disabled = false;
+      toast("To‘lovni ochib bo‘lmadi. Keyinroq urinib ko‘ring.");
+    }
+  });
 }
 
 // ---------- router ----------
@@ -410,7 +434,7 @@ function render() {
     case "catalog": view.innerHTML = renderCatalog(); bindCatalog(); break;
     case "saved": view.innerHTML = renderSaved(); bindSaved(); break;
     case "profile": view.innerHTML = renderProfile(); bindProfile(); break;
-    case "premium": view.innerHTML = renderPremium(); bindCard(0); break;
+    case "premium": view.innerHTML = renderPremium(); bindCard(0); bindPremium(); break;
     default: view.innerHTML = renderHome();
   }
 }

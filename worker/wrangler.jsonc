@@ -35,7 +35,9 @@
     // Mini App address, the bot's @username (without @) and the channel (@name or numeric id) for posts.
     "APP_URL": "https://grantchi.uz/app/",
     "BOT_USERNAME": "",
-    "CHANNEL_ID": ""
+    "CHANNEL_ID": "",
+    // Premium price in Telegram Stars per 30 days. Empty = payments off (owner's decision).
+    "PREMIUM_STARS": ""
   }
   // Secrets (wrangler secret put): INGEST_SECRET (shared with the collector as GRANTCHI_INGEST_SECRET),
   // BOT_TOKEN (from @BotFather), BOT_WEBHOOK_SECRET (any long random string).

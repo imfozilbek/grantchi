@@ -95,3 +95,7 @@ export function escapeHtml(s: string): string {
 export function answer(token: string, callbackQueryId: string, text?: string) {
   return botApi(token, "answerCallbackQuery", { callback_query_id: callbackQueryId, ...(text ? { text } : {}) });
 }
+
+export function answerPreCheckout(token: string, id: string, ok: boolean, errorMessage?: string) {
+  return botApi(token, "answerPreCheckoutQuery", { pre_checkout_query_id: id, ok, ...(errorMessage ? { error_message: errorMessage } : {}) });
+}

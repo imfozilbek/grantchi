@@ -1,4 +1,5 @@
 import { HttpError, type Env, nowIso, readJson } from "./http.js";
+import { premiumPrice } from "./premium.js";
 import { verifyInitData, type TelegramUser } from "./telegram.js";
 
 /** Free users see newly approved opportunities this much later. */
@@ -190,6 +191,7 @@ export async function me(request: Request, env: Env) {
     },
     saved: saved.map((s) => ({ opportunityId: s.opportunity_id, status: s.status, docsDone: JSON.parse(s.docs_done) as number[], updatedAt: s.updated_at })),
     limits: { freeSaved: FREE_SAVED_LIMIT, freeDelayDays: FREE_DELAY_DAYS },
+    premiumStars: premiumPrice(env),
   };
 }
 
