@@ -111,7 +111,7 @@ interface DueRow {
   bot_started: number;
 }
 
-/** Sends due deadline reminders, at most REMINDER_BATCH per run, oldest first. */
+/** Sends due deadline reminders, at most REMINDER_BATCH per run, oldest first. Returns messages attempted (external requests made). */
 export async function sendDueReminders(env: Env, now: Date): Promise<number> {
   if (!env.BOT_TOKEN) return 0;
   const due = (
@@ -130,7 +130,7 @@ export async function sendDueReminders(env: Env, now: Date): Promise<number> {
   ).results;
   if (!due.length) return 0;
 
-  let sent = 0;
+  let attempted = 0;
   const blocked = new Set<number>();
   for (const r of due) {
     const active = r.bot_started === 1 && r.opp_status === "approved" && (r.saved_status === "saved" || r.saved_status === "preparing");
@@ -142,8 +142,8 @@ export async function sendDueReminders(env: Env, now: Date): Promise<number> {
       `<b>Muddat yaqin: ${when}</b>\n\n${escapeHtml(r.title_uz)}${r.deadline ? `\nMuddat: ${formatDate(r.deadline)}` : ""}`,
       [openAppButton(env, "Ochish", `#/o/${r.opportunity_id}`), [{ text: "Topshirdim", callback_data: `sub:${r.opportunity_id}` }]],
     );
-    if (res.ok) sent++;
-    else if (res.error_code === 403) blocked.add(r.user_id); // the user blocked the bot
+    attempted++;
+    if (!res.ok && res.error_code === 403) blocked.add(r.user_id); // the user blocked the bot
   }
 
   const now_ = now.toISOString();
@@ -152,7 +152,7 @@ export async function sendDueReminders(env: Env, now: Date): Promise<number> {
     ...due.map((r) => markSent.bind(now_, r.id)),
     ...[...blocked].map((id) => env.DB.prepare("UPDATE users SET bot_started = 0, updated_at = ? WHERE id = ?").bind(now_, id)),
   ]);
-  return sent;
+  return attempted;
 }
 
 /** One-time setup helper: point Telegram at the webhook (POST /api/internal/bot-setup). */

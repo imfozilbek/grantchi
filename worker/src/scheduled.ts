@@ -1,4 +1,5 @@
-import { sendDueReminders } from "./bot.js";
+import { REMINDER_BATCH, sendDueReminders } from "./bot.js";
+import { isDigestTime, sendDigestBatch } from "./digest.js";
 import { type Env, nowIso } from "./http.js";
 
 /**
@@ -19,6 +20,13 @@ export async function runScheduled(scheduledTime: number, env: Env): Promise<str
   // Every run: due deadline reminders, at most 40.
   const sent = await sendDueReminders(env, at);
   if (sent) done.push(`reminders:${sent}`);
+  // Each message is one external request; the digest gets what is left of the 40.
+
+  // Mondays: weekly digest with what is left of this run's message budget.
+  if (isDigestTime(at)) {
+    const digest = await sendDigestBatch(env, at, REMINDER_BATCH - sent);
+    if (digest) done.push(`digest:${digest}`);
+  }
 
   return done;
 }
