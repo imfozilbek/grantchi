@@ -42,7 +42,7 @@ if (shots) {
   const stub = `window.Telegram={WebApp:{initData:${JSON.stringify(initData())},initDataUnsafe:{},colorScheme:"light",themeParams:{},ready(){},expand(){},onEvent(){},openLink(){},openTelegramLink(){},openInvoice(){},HapticFeedback:{impactOccurred(){}}}};`;
   const browser = await chromium.launch();
   const errors = [];
-  for (const [name, hash] of [["home", "#/"], ["catalog", "#/catalog"], ["card-open", `#/o/${open[0].id}`], ["card-locked", `#/o/${locked[0]?.id ?? open[0].id}`], ["saved", "#/saved"]]) {
+  for (const [name, hash] of [["home", "#/"], ["catalog", "#/catalog"], ["card-open", `#/o/${open[0].id}`], ["card-locked", `#/o/${locked[0]?.id ?? open[0].id}`], ["saved", "#/saved"], ["guide", "#/g/reja"]]) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errors.push(`${name}: ${e.message}`));

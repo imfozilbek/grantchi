@@ -50,6 +50,12 @@ async function onMessage(env: Env, from: { id: number; first_name?: string; user
         await sendMessage(token, from.id, "Imkoniyat haqida batafsil va hujjatlar ro‘yxati ilovada:", [openAppButton(env, "Kartani ochish", `#/o/${m[1]}`)]);
         return;
       }
+      // t.me/<bot>?start=gcv opens a guide (free for everyone, the channel's articles).
+      const g = payload?.match(/^g([a-z0-9-]{1,40})$/);
+      if (g) {
+        await sendMessage(token, from.id, "Qo‘llanma ilovada:", [openAppButton(env, "Qo‘llanmani ochish", `#/g/${g[1]}`)]);
+        return;
+      }
       const name = escapeHtml(user.first_name || "do‘stim");
       await sendMessage(
         token,
@@ -63,11 +69,14 @@ async function onMessage(env: Env, from: { id: number; first_name?: string; user
     case "/eslatmalar":
       await listReminders(env, from.id);
       return;
+    case "/qollanmalar":
+      await sendMessage(token, from.id, "Ariza tayyorlash bo‘yicha qo‘llanmalar: reja, motivatsion xat, tavsiya, CV, hujjatlar va firibgarlardan himoya.", [openAppButton(env, "Qo‘llanmalar", "#/guides")]);
+      return;
     case "/profil":
       await sendMessage(token, from.id, "Daraja, soha va davlatlarni ilovada o‘zgartirasiz:", [openAppButton(env, "Profil", "#/profile")]);
       return;
     default:
-      await sendMessage(token, from.id, "Buyruqlar:\n/start — boshlash\n/eslatmalar — yaqin muddatlar\n/profil — profil", [openAppButton(env)]);
+      await sendMessage(token, from.id, "Buyruqlar:\n/start — boshlash\n/eslatmalar — yaqin muddatlar\n/qollanmalar — ariza bo‘yicha qo‘llanmalar\n/profil — profil", [openAppButton(env)]);
   }
 }
 
@@ -181,6 +190,7 @@ export async function setupBot(env: Env) {
       commands: [
         { command: "start", description: "Boshlash" },
         { command: "eslatmalar", description: "Yaqin muddatlar" },
+        { command: "qollanmalar", description: "Ariza bo‘yicha qo‘llanmalar" },
         { command: "profil", description: "Profil" },
       ],
     }),

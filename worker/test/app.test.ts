@@ -4,6 +4,7 @@ import { reminderTimes } from "../src/app";
 import worker from "../src/index";
 import { channelPost } from "../src/bot";
 import { signInitData, verifyInitData } from "../src/telegram";
+import guides from "../public/app/guides.json";
 
 const BASE = "https://grantchi.uz";
 const req = (url: string, init?: RequestInit) => new Request(url, init) as Request<unknown, IncomingRequestCfProperties>;
@@ -205,6 +206,11 @@ describe("bot", () => {
 
     await hook({ message: { chat: { id: 501, type: "private" }, from: { id: 501 }, text: "/start o42" } });
     expect(JSON.stringify(tgCalls[1]?.body.reply_markup)).toContain("https://grantchi.uz/app/#/o/42");
+
+    await hook({ message: { chat: { id: 501, type: "private" }, from: { id: 501 }, text: "/start gmotivatsion-xat" } });
+    expect(JSON.stringify(tgCalls[2]?.body.reply_markup)).toContain("https://grantchi.uz/app/#/g/motivatsion-xat");
+    await hook({ message: { chat: { id: 501, type: "private" }, from: { id: 501 }, text: "/qollanmalar" } });
+    expect(JSON.stringify(tgCalls[3]?.body.reply_markup)).toContain("https://grantchi.uz/app/#/guides");
   });
 
   it("marks an application submitted from a reminder button", async () => {
@@ -260,5 +266,27 @@ describe("channel posts", () => {
     expect(text).toContain("<b>Stipendiya: GKS &lt;2027&gt;</b>");
     expect(text).toContain("• Muddat: 25-fevral 2027\n• To‘liq moliyalash");
     expect(text).toContain("• Diplom");
+  });
+});
+
+describe("guides.json", () => {
+  type Guide = { id: string; title: string; minutes: number; summary: string; sections: { h?: string; p?: string[]; li?: string[] }[] };
+  const list = guides as Guide[];
+
+  it("has unique link-safe ids and complete guides", () => {
+    expect(new Set(list.map((g) => g.id)).size).toBe(list.length);
+    for (const g of list) {
+      // The id travels in t.me/<bot>?start=g<id>: Telegram allows [A-Za-z0-9_-], up to 64 characters.
+      expect(g.id, g.id).toMatch(/^[a-z0-9-]{1,40}$/);
+      expect(g.title.length).toBeGreaterThan(5);
+      expect(g.summary.length).toBeGreaterThan(20);
+      expect(g.minutes).toBeGreaterThan(0);
+      expect(g.sections.length).toBeGreaterThan(0);
+      for (const s of g.sections) expect((s.p?.length ?? 0) + (s.li?.length ?? 0), g.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("is in Uzbek Latin only", () => {
+    expect(JSON.stringify(guides)).not.toMatch(/[\u0400-\u04FF]/);
   });
 });

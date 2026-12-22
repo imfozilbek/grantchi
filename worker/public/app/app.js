@@ -15,6 +15,7 @@ const state = {
   me: null, // { user, saved, limits }
   query: "",
   filter: "all",
+  guides: null, // static /app/guides.json, free for everyone
 };
 
 const view = document.getElementById("view");
@@ -65,6 +66,33 @@ async function load() {
   const [catalog, me] = await Promise.all([api("/api/catalog"), inTelegram ? api("/api/me") : Promise.resolve(null)]);
   state.catalog = catalog;
   state.me = me;
+}
+
+// Guides are a static file: no Worker call, no budget.
+async function loadGuides() {
+  try {
+    const res = await fetch("/app/guides.json");
+    state.guides = res.ok ? await res.json() : [];
+  } catch {
+    state.guides = [];
+  }
+}
+
+const guideById = (id) => state.guides?.find((g) => g.id === id) ?? null;
+
+function shareLink(start, text) {
+  const link = `https://t.me/${BOT_USERNAME}?start=${start}`;
+  if (tg?.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`);
+  else navigator.clipboard?.writeText(link).then(() => toast("Havola nusxalandi"));
+}
+
+function bindBack() {
+  view.querySelector("[data-back]")?.addEventListener("click", (e) => {
+    if (history.length > 1) {
+      e.preventDefault();
+      history.back();
+    }
+  });
 }
 
 const profile = () => state.me?.user ?? { level: null, countries: [], fields: [] };
@@ -134,6 +162,7 @@ function renderHome() {
       <span class="pill-gold">${h(dueLabel(top.deadline))}</span></span></a>` : ""}
     <div class="row"><h2 class="h2">${hasProfile ? "Profilingizga mos" : "Yangi imkoniyatlar"}</h2><a class="more-link" href="#/catalog">Barchasi</a></div>
     <div class="list">${(picks.length ? picks : items.filter((i) => !i.locked).slice(0, 10)).map(itemCard).join("") || emptyState("Hozircha imkoniyatlar yo‘q. Tez orada qo‘shiladi.")}</div>
+    ${guidesBlock()}
     ${(state.catalog.stories ?? []).length ? `<h2 class="h2">G‘oliblar hikoyasi</h2>
       <div class="list">${state.catalog.stories.slice(0, 3).map((st) => `<figure class="panel" style="margin:0">
         <blockquote style="margin:0" class="body">${h(st.text)}</blockquote>
@@ -141,6 +170,50 @@ function renderHome() {
     ${lockedNew && !isPremium() ? `<a class="panel" href="#/premium" style="text-decoration:none;color:inherit">
       <b>Yana ${lockedNew} ta yangi imkoniyat</b><span class="muted">Bepul versiyada yangilari ${state.catalog.freeDelayDays} kundan keyin ochiladi. Premium — darhol.</span></a>` : ""}
   </div>`;
+}
+
+function guideLink(g) {
+  return `<a class="panel guide-link" href="#/g/${h(g.id)}">
+    <b>${h(g.title)}</b><span class="muted">${h(g.summary)}</span><span class="meta">${h(g.minutes)} daqiqa o‘qish</span></a>`;
+}
+
+function guidesBlock() {
+  if (!state.guides?.length) return "";
+  return `<div class="row"><h2 class="h2">Qo‘llanmalar</h2><a class="more-link" href="#/guides">Barchasi</a></div>
+    <div class="list">${state.guides.slice(0, 3).map(guideLink).join("")}</div>`;
+}
+
+function renderGuides() {
+  return `<div class="top"><div class="wrap">
+    <a class="icon-btn" href="#/" aria-label="Orqaga" data-back>${icon.back}</a>
+    <h1 class="title">Qo‘llanmalar</h1>
+    <span class="muted">Arizani qanday tayyorlash kerak — qisqa va amaliy. Hamma uchun bepul.</span>
+  </div></div>
+  <div class="wrap"><div class="list">${(state.guides ?? []).map(guideLink).join("") || emptyState("Qo‘llanmalar tez orada qo‘shiladi.")}</div></div>`;
+}
+
+function renderGuide(id) {
+  const g = guideById(id);
+  if (!g) return `<div class="wrap"><a class="icon-btn" href="#/guides" aria-label="Orqaga">${icon.back}</a>${emptyState("Bu qo‘llanma topilmadi.")}</div>`;
+  const section = (s) => `<section class="guide-section">
+    ${s.h ? `<h2 class="h2">${h(s.h)}</h2>` : ""}
+    ${(s.p ?? []).map((t) => `<p class="body">${h(t)}</p>`).join("")}
+    ${s.li?.length ? `<ul class="body">${s.li.map((t) => `<li>${h(t)}</li>`).join("")}</ul>` : ""}</section>`;
+  return `<div class="wrap">
+    <div class="row"><a class="icon-btn" href="#/guides" aria-label="Orqaga" data-back>${icon.back}</a>
+    <button class="icon-btn" aria-label="Ulashish" data-share>${icon.share}</button></div>
+    <span class="muted">Qo‘llanma · ${h(g.minutes)} daqiqa o‘qish</span>
+    <h1 class="title" style="font-size:24px">${h(g.title)}</h1>
+    ${g.sections.map(section).join("")}
+    <a class="panel" href="#/catalog" style="text-decoration:none;color:inherit">
+      <b>Mos imkoniyatni toping</b><span class="muted">Katalogda har bir dastur uchun hujjatlar ro‘yxati va muddat eslatmalari bor.</span></a>
+  </div>`;
+}
+
+function bindGuide(id) {
+  bindBack();
+  const g = guideById(id);
+  view.querySelector("[data-share]")?.addEventListener("click", () => shareLink(`g${id}`, g ? g.title : "Grantchi"));
 }
 
 function renderCatalog() {
@@ -226,12 +299,7 @@ function bindCard(id) {
       history.back();
     }
   });
-  view.querySelector("[data-share]")?.addEventListener("click", () => {
-    const link = `https://t.me/${BOT_USERNAME}?start=o${id}`;
-    const text = i ? i.title : "Grantchi";
-    if (tg?.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`);
-    else navigator.clipboard?.writeText(link).then(() => toast("Havola nusxalandi"));
-  });
+  view.querySelector("[data-share]")?.addEventListener("click", () => shareLink(`o${id}`, i ? i.title : "Grantchi"));
   view.querySelector("[data-official]")?.addEventListener("click", () => openLink(i.officialUrl));
   view.querySelector("[data-save]")?.addEventListener("click", () => toggleSave(id));
   view.querySelectorAll("[data-doc]").forEach((box) =>
@@ -464,6 +532,9 @@ function route() {
   const hash = location.hash || "#/";
   const m = hash.match(/^#\/o\/(\d+)/);
   if (m) return { name: "card", id: Number(m[1]), tab: null };
+  const g = hash.match(/^#\/g\/([a-z0-9-]+)/);
+  if (g) return { name: "guide", id: g[1], tab: null };
+  if (hash.split("?")[0] === "#/guides") return { name: "guides", tab: null };
   const name = { "#/": "home", "#/catalog": "catalog", "#/saved": "saved", "#/profile": "profile", "#/premium": "premium" }[hash.split("?")[0]] ?? "home";
   return { name, tab: name === "premium" ? null : name };
 }
@@ -481,6 +552,8 @@ function render() {
     case "saved": view.innerHTML = renderSaved(); bindSaved(); break;
     case "profile": view.innerHTML = renderProfile(); bindProfile(); break;
     case "premium": view.innerHTML = renderPremium(); bindCard(0); bindPremium(); break;
+    case "guides": view.innerHTML = renderGuides(); bindBack(); break;
+    case "guide": view.innerHTML = renderGuide(r.id); bindGuide(r.id); break;
     default: view.innerHTML = renderHome();
   }
 }
@@ -490,11 +563,13 @@ window.addEventListener("hashchange", () => {
   window.scrollTo(0, 0);
 });
 
-// A start_param like "o42" opens that card (links shared from the channel).
+// A start_param like "o42" opens that card, "gcv" that guide (links shared from the channel).
 const start = tg?.initDataUnsafe?.start_param;
 if (start && /^o\d+$/.test(start) && !location.hash) location.hash = `#/o/${start.slice(1)}`;
+if (start && /^g[a-z0-9-]+$/.test(start) && !location.hash) location.hash = `#/g/${start.slice(1)}`;
 
 render();
+loadGuides().then(render);
 load()
   .then(() => {
     // First launch: send new users to the profile once.

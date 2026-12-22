@@ -139,3 +139,7 @@ a, button, input, select, textarea, label.option, label.check { touch-action: ma
 .btn, .chip, .icon-btn, .item, .option { transition: opacity 0.12s ease-out, background-color 0.15s ease-out; }
 .more-link { min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; font-weight: 600; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+.guide-link { text-decoration: none; color: inherit; gap: 6px; }
+.guide-link .meta { font-size: 13px; color: var(--muted); }
+.guide-section { display: flex; flex-direction: column; gap: 8px; }
+.guide-section ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }

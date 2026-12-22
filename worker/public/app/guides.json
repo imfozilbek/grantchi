@@ -1,0 +1,70 @@
+[
+  {
+    "id": "reja",
+    "title": "Ariza rejasi: 12 oydan oxirgi kungacha",
+    "minutes": 4,
+    "summary": "Kuchli ariza bir haftada yozilmaydi. Qaysi ishni qachon boshlash kerakligi — oyma-oy.",
+    "sections": [
+      { "p": ["Ko‘pchilik muddatdan 2–3 hafta oldin boshlaydi va hujjat, til sertifikati yoki tavsiya xati yetishmay qoladi. Quyidagi reja yirik stipendiyalar uchun: muddati odatda kuz va qishda bo‘ladi."] },
+      { "h": "12–9 oy oldin", "li": ["3–5 ta dasturni tanlang va har birining rasmiy sahifasidagi talablarni yozib oling.", "Til imtihoniga tayyorlanishni boshlang: kerakli ballni olish uchun ko‘pincha 2–3 urinish kerak bo‘ladi.", "Pasport muddatini tekshiring: u o‘qish tugaguncha amal qilishi kerak."] },
+      { "h": "8–6 oy oldin", "li": ["Til imtihonini topshiring. Natija yoqmasa, qayta topshirishga vaqt qoladi.", "Diplom va baholar varaqasini tarjima qilishni boshlang.", "Tavsiya beradigan 2–3 kishini tanlang va ular bilan oldindan gaplashing."] },
+      { "h": "5–3 oy oldin", "li": ["Motivatsion xatning birinchi variantini yozing va kamida ikki kishiga o‘qiting.", "CV ni dastur talabiga moslang.", "Tavsiya beruvchilarga aniq muddat va dastur haqida ma’lumot yuboring."] },
+      { "h": "2–1 oy oldin", "li": ["Onlayn ariza shaklini to‘ldirishni boshlang: ba’zi shakllar uzun bo‘ladi.", "Har bir hujjatni dastur ro‘yxati bilan solishtiring.", "Xatni oxirgi marta tahrir qiling: imlo, so‘zlar soni, dastur nomi."] },
+      { "h": "Oxirgi hafta", "li": ["Arizani muddatdan kamida 2–3 kun oldin yuboring: oxirgi kuni sayt sekin ishlashi mumkin.", "Yuborilganini tasdiqlovchi xat yoki skrinshotni saqlang.", "Grantchi’da dastur holatini «Topshirildi» qilib belgilang."] }
+    ]
+  },
+  {
+    "id": "motivatsion-xat",
+    "title": "Motivatsion xat qanday yoziladi",
+    "minutes": 6,
+    "summary": "Komissiya yuzlab xat o‘qiydi. Sizniki esda qolishi uchun nima yozish va nimadan qochish kerak.",
+    "sections": [
+      { "p": ["Motivatsion xat (motivation letter, personal statement) — komissiyaga «nega aynan siz va nega aynan shu dastur» degan savolga javob. Baholar va sertifikatlar CV’da bor, xatda esa ular ortidagi odamni ko‘rsatasiz."] },
+      { "h": "Tuzilishi", "li": ["Kirish: sizni bu sohaga olib kelgan aniq voqea yoki muammo. Umumiy gaplar emas, bitta aniq holat.", "Tajriba: nima qildingiz va natijasi nima bo‘ldi. Raqamlar bilan: «20 o‘quvchiga dars berdim», «loyiha 3 oy davom etdi».", "Nega bu dastur: dasturdagi aniq kurs, professor yoki imkoniyatni nomlang. Bu xat boshqa dasturga ko‘chirilmaganini ko‘rsatadi.", "Kelajak: o‘qishdan keyin nima qilasiz va bu O‘zbekistonga yoki sohangizga qanday foyda beradi."] },
+      { "h": "Qilmang", "li": ["«Bolaligimdan orzu qilardim» kabi har ikkinchi xatda uchraydigan boshlanish.", "CV’ni qayta aytib berish.", "Boshqa dastur nomi qolib ketgan xat — bu eng ko‘p uchraydigan va eng qimmat xato.", "Talab qilingan so‘zlar sonidan oshish."] },
+      { "h": "Tekshirish", "li": ["Xatni ovoz chiqarib o‘qing: qoqiladigan joylarni soddalashtiring.", "Sizni yaxshi tanimaydigan odamga o‘qiting: u 1 daqiqada sizning maqsadingizni ayta olishi kerak.", "Dastur talablarini yana bir bor o‘qing: ba’zan aniq savollarga javob so‘raladi."] }
+    ]
+  },
+  {
+    "id": "tavsiya-xati",
+    "title": "Tavsiya xati: kimdan va qanday so‘rash",
+    "minutes": 4,
+    "summary": "Yaxshi tavsiya — sizni yaqindan biladigan odamdan. Uni qanday qilib vaqtida va kuchli qilib olish mumkin.",
+    "sections": [
+      { "h": "Kimdan so‘rash", "li": ["Sizni dars yoki ishda yaqindan ko‘rgan o‘qituvchi, ilmiy rahbar yoki rahbar. Lavozimi baland, lekin sizni tanimaydigan odamdan ko‘ra yaxshiroq.", "Dastur akademik bo‘lsa — kamida bitta o‘qituvchi. Kasbiy dastur bo‘lsa — ish joyidan rahbar.", "Dastur qanchasini so‘rasa, shuncha kishi va yana bitta zaxira."] },
+      { "h": "Qanday so‘rash", "li": ["Muddatdan kamida 4–6 hafta oldin so‘rang.", "Qisqa paket yuboring: CV, motivatsion xat qoralamasi, dastur nomi, muddat va tavsiya qanday yuborilishi (ko‘pincha ular tizimga o‘zlari yuklaydi).", "Siz bilan birga qilgan 2–3 aniq ishni eslatib qo‘ying: ularga yozish osonlashadi.", "Muddatdan bir hafta oldin xushmuomala eslatma yuboring."] },
+      { "h": "Muhim", "p": ["Ko‘p dasturlar tavsiyani to‘g‘ridan-to‘g‘ri tavsiya beruvchidan oladi va siz uni ko‘rmaysiz. Tavsiyani o‘zingiz yozib, imzo qo‘ydirish ko‘p dasturlarda qoidaga zid va ariza rad etilishiga olib kelishi mumkin."] }
+    ]
+  },
+  {
+    "id": "cv",
+    "title": "Stipendiya uchun CV",
+    "minutes": 4,
+    "summary": "Akademik CV ish rezyumesidan farq qiladi. 1–2 sahifada nimani va qaysi tartibda yozish kerak.",
+    "sections": [
+      { "h": "Bo‘limlar tartibi", "li": ["Ism, elektron pochta, telefon, shahar. Rasm, tug‘ilgan sana va oilaviy holat odatda kerak emas, agar dastur so‘ramasa.", "Ta’lim: yangisidan eskisiga, o‘rtacha ball (GPA) bilan.", "Tajriba: ish, amaliyot, ko‘ngillilik — har birida 1–2 qator natija.", "Ilmiy ishlar, loyihalar, tanlovlardagi g‘alabalar.", "Tillar: daraja va sertifikat bali bilan.", "Ko‘nikmalar: dasturga tegishlilari."] },
+      { "h": "Qoidalar", "li": ["Har bir qator harakat bilan boshlansin: «tashkil qildim», «tahlil qildim», «o‘rgatdim».", "Natijani raqam bilan ko‘rsating.", "Bir xil shrift, bir xil sana formati, PDF ko‘rinishida yuboring.", "Har bir dastur uchun eng mos tajribani yuqoriga chiqaring."] }
+    ]
+  },
+  {
+    "id": "hujjatlar",
+    "title": "Hujjatlarni oldindan tayyorlang",
+    "minutes": 5,
+    "summary": "Tarjima, notarius, til sertifikati — eng ko‘p vaqt oladigan ishlar. Nimani erta boshlash kerak.",
+    "sections": [
+      { "p": ["Aniq ro‘yxat har bir dasturning rasmiy sahifasida bo‘ladi va Grantchi kartasidagi chek-listda takrorlanadi. Quyida deyarli hamma dasturda so‘raladigan va eng ko‘p vaqt oladigan hujjatlar."] },
+      { "h": "Asosiy hujjatlar", "li": ["Xorijga chiqish pasporti: o‘qish davri tugaguncha amal qilishi kerak.", "Diplom va baholar varaqasi (transcript) hamda ularning tarjimasi. Notarial tasdiq yoki apostil kerakmi — dastur talabida yoziladi.", "Til sertifikati: IELTS, TOEFL yoki boshqa. Natijalar odatda 2 yil amal qiladi, muddatini tekshiring.", "CV, motivatsion xat va tavsiya xatlari.", "Ba’zi dasturlarda: tibbiy ma’lumotnoma, ilmiy ishlar ro‘yxati, ijodiy ishlar portfoliosi."] },
+      { "h": "Maslahatlar", "li": ["Har bir hujjatning skaner nusxasini PDF ko‘rinishida bitta papkada saqlang.", "Fayl nomini tushunarli qiling: «Familiya_Diplom_tarjima.pdf».", "Tarjima va tasdiqlash uchun kamida 2–3 hafta vaqt qoldiring."] }
+    ]
+  },
+  {
+    "id": "firibgarlik",
+    "title": "Soxta stipendiyani qanday ajratish mumkin",
+    "minutes": 3,
+    "summary": "«Kafolatlangan grant» va oldindan to‘lov — xavf belgilari. Pulingiz va vaqtingizni asrash uchun.",
+    "sections": [
+      { "h": "Xavf belgilari", "li": ["Stipendiyani «kafolatlaydi» va buning uchun pul so‘raydi. Haqiqiy stipendiyalar tanlov asosida beriladi, hech kim natijani oldindan kafolatlay olmaydi.", "To‘lovni shaxsiy kartaga yoki Telegram orqali so‘rashadi.", "Rasmiy sayt yo‘q yoki manzil rasmiy tashkilotnikiga o‘xshatib yozilgan.", "«Bugun oxirgi kun» deb shoshiltirishadi.", "Pasport nusxasi va shaxsiy ma’lumotlarni ariza boshlanmasdan oldin so‘rashadi."] },
+      { "h": "Qanday tekshirish", "li": ["Dastur nomini rasmiy tashkilot saytida qidiring: universitet, vazirlik, fond.", "Ariza faqat rasmiy saytdagi shakl orqali topshiriladi.", "Ba’zi universitetlarda ariza to‘lovi (application fee) bo‘ladi, lekin u rasmiy saytda e’lon qilinadi va universitetning o‘ziga to‘lanadi.", "Shubha bo‘lsa, Grantchi kartasidagi «Rasmiy sahifa» tugmasidan foydalaning: biz har bir kartani rasmiy manbaga bog‘laymiz."] }
+    ]
+  }
+]
