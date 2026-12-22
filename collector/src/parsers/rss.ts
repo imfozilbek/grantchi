@@ -33,7 +33,7 @@ export function parseFeed(xml: string, sourceId: string): RawItem[] {
       const html = str(item["content:encoded"]) || str(item.description);
       return {
         sourceId,
-        url: str(item.link).trim(),
+        url: decodeEntities(str(item.link)).trim(),
         title: decodeEntities(str(item.title)).trim(),
         text: htmlToText(html),
         publishedAt: toIso(str(item.pubDate)),
@@ -48,7 +48,7 @@ export function parseFeed(xml: string, sourceId: string): RawItem[] {
       const link = links.find((l) => !l["@_rel"] || l["@_rel"] === "alternate") ?? links[0];
       return {
         sourceId,
-        url: str(link?.["@_href"]).trim(),
+        url: decodeEntities(str(link?.["@_href"])).trim(),
         title: decodeEntities(str(entry.title)).trim(),
         text: htmlToText(str(entry.content) || str(entry.summary)),
         publishedAt: toIso(str(entry.published) || str(entry.updated)),

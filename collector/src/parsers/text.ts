@@ -4,7 +4,7 @@ const DROP = "script, style, noscript, nav, header, footer, aside, form, iframe,
 
 /** Plain text of an HTML fragment, with paragraph breaks kept. */
 export function htmlToText(html: string): string {
-  const root = parse(html, { blockTextElements: { script: false, style: false } });
+  const root = parse(html.replace(/<!doctype[^>]*>/i, ""), { blockTextElements: { script: false, style: false } });
   root.querySelectorAll(DROP).forEach((el) => el.remove());
   return elementText(root);
 }

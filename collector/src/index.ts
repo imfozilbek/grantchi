@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { providersFromEnv } from "./ai/providers.js";
 import { Router } from "./ai/router.js";
 import { run } from "./pipeline.js";
-import { deliver, reportUsage } from "./sink.js";
+import { deliver, reportSources, reportUsage } from "./sink.js";
 import { SOURCES } from "./sources.js";
 import { loadState, saveState } from "./state.js";
 
@@ -45,6 +45,12 @@ try {
   await reportUsage(now.toISOString().slice(0, 10), aiUsage, { apiUrl: env.GRANTCHI_API_URL, secret: env.GRANTCHI_INGEST_SECRET });
 } catch (e) {
   // Usage stats are informational; a failed report must not fail the run.
+  console.log((e as Error).message);
+}
+try {
+  await reportSources(result.sourceChecks, { apiUrl: env.GRANTCHI_API_URL, secret: env.GRANTCHI_INGEST_SECRET });
+} catch (e) {
+  // Source health is informational too.
   console.log((e as Error).message);
 }
 const summary = {

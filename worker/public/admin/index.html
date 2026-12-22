@@ -18,6 +18,7 @@
     <button data-status="expired">Muddati o'tgan</button>
     <button data-status="broken">Havola ishlamayapti</button>
     <button data-status="stories">Hikoyalar</button>
+    <button data-status="sources">Manbalar</button>
   </nav>
   <main id="list"></main>
   <p id="empty" hidden>Hozircha hech narsa yo'q.</p>
@@ -70,6 +71,17 @@
         <button type="button" class="approve">Tasdiqlash</button>
         <button type="button" class="reject">Rad etish</button>
       </div>
+    </article>
+  </template>
+
+  <template id="source">
+    <article class="item source">
+      <div class="source-head">
+        <a class="source-name" target="_blank" rel="noopener"></a>
+        <span class="state"></span>
+      </div>
+      <div class="meta"></div>
+      <p class="source-error" hidden></p>
     </article>
   </template>
 

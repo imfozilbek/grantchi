@@ -146,6 +146,7 @@ describe("run", () => {
     expect(r.processed).toHaveLength(2);
     expect(r.stats).toMatchObject({ found: 2, fresh: 2, drafts: 1, notOpportunity: 1 });
     expect(state.lastChecked).toEqual({ ex: now.toISOString() });
+    expect(r.sourceChecks).toEqual([{ id: "ex", name: "Example", url: "https://example.org/feed/", ok: true, items: 2 }]);
   });
 
   it("drops cards whose deadline has passed", async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deliver, reportUsage } from "../src/sink.js";
+import { deliver, reportSources, reportUsage } from "../src/sink.js";
 import type { Draft } from "../src/types.js";
 
 const draft = (n: number) => ({ fingerprint: `fp${n}` }) as unknown as Draft;
@@ -47,5 +47,25 @@ describe("reportUsage", () => {
     );
     expect(ok).toBe(true);
     expect(body).toEqual({ day: "2026-11-22", usage: { groq: { requests: 2, failures: 1, rateLimited: 1 } } });
+  });
+});
+
+describe("reportSources", () => {
+  it("posts checks in batches of 40 and trims long errors", async () => {
+    const bodies: { checks: { error?: string }[] }[] = [];
+    const checks = Array.from({ length: 63 }, (_, i) => ({ id: `s${i}`, name: `S${i}`, url: "https://x/feed", ok: i !== 0, error: i === 0 ? "e".repeat(500) : undefined }));
+    const n = await reportSources(checks, {
+      apiUrl: "https://grantchi.uz/",
+      secret: "s",
+      fetchImpl: async (url, init) => {
+        expect(String(url)).toBe("https://grantchi.uz/api/internal/source-health");
+        bodies.push(JSON.parse(String(init?.body)));
+        return new Response("{}");
+      },
+    });
+    expect(n).toBe(63);
+    expect(bodies.map((b) => b.checks.length)).toEqual([40, 23]);
+    expect(bodies[0]!.checks[0]!.error).toHaveLength(300);
+    expect(await reportSources(checks, {})).toBe(0);
   });
 });

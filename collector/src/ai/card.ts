@@ -28,7 +28,10 @@ fields_uz (array of strings), host_countries (array), eligibility, funding (full
 funding_details_uz (string|null), deadline, deadline_text (string|null), requirements_uz (array), documents_uz (array),
 official_url (string|null), confidence (number).`;
 
-  const user = `Source URL: ${item.url}
+  const official = item.official
+    ? "\nThis page is the organiser's official page: use its URL as official_url unless it links a more specific application page. If it describes several programmes, make the card about the main one that is open now or opens next."
+    : "";
+  const user = `Source URL: ${item.url}${official}
 Published: ${item.publishedAt ?? "unknown"}
 Title: ${item.title}
 

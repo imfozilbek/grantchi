@@ -1,4 +1,5 @@
 import { decide, listForModeration, requireModerator, unpublish } from "./admin.js";
+import { listSourceHealth, saveSourceHealth } from "./sources.js";
 import { catalog, me, save, unsave, updateProfile, updateSaved } from "./app.js";
 import { postToChannel, setupBot, webhook } from "./bot.js";
 import { error, HttpError, json, type Env } from "./http.js";
@@ -40,6 +41,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (method === "POST" && pathname === "/api/internal/bot-setup") return json(await setupBot(env));
     if (method === "GET" && pathname === "/api/internal/approved") return json(await listApproved(url, env));
     if (method === "POST" && pathname === "/api/internal/link-checks") return json(await saveLinkChecks(request, env));
+    if (method === "POST" && pathname === "/api/internal/source-health") return json(await saveSourceHealth(request, env));
     return error(404, "not found");
   }
 
@@ -54,6 +56,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     const unpub = pathname.match(/^\/api\/admin\/opportunities\/(\d+)\/unpublish$/);
     if (method === "POST" && unpub) return json(await unpublish(Number(unpub[1]), env, moderator));
     if (method === "GET" && pathname === "/api/admin/me") return json({ email: moderator });
+    if (method === "GET" && pathname === "/api/admin/sources") return json(await listSourceHealth(env));
     if (method === "GET" && pathname === "/api/admin/stories") return json(await listStoriesForModeration(url, env));
     const story = pathname.match(/^\/api\/admin\/stories\/(\d+)$/);
     if (method === "POST" && story) return json(await decideStory(Number(story[1]), request, env, moderator));

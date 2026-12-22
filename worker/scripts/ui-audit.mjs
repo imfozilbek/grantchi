@@ -19,7 +19,7 @@ const adminItems = { items: [{ id: 5, status: "draft", sourceId: "opportunitydes
 
 const pages = [
   ["app-home", "/app/#/"], ["app-catalog", "/app/#/catalog"], ["app-card", "/app/#/o/1"], ["app-locked", "/app/#/o/3"],
-  ["app-saved", "/app/#/saved"], ["app-profile", "/app/#/profile"], ["app-premium", "/app/#/premium"], ["landing", "/"], ["admin", "/admin/"],
+  ["app-saved", "/app/#/saved"], ["app-profile", "/app/#/profile"], ["app-premium", "/app/#/premium"], ["landing", "/"], ["admin", "/admin/"], ["admin-sources", "/admin/#sources"],
 ];
 const browser = await chromium.launch();
 const report = {};
@@ -33,6 +33,9 @@ for (const theme of ["light", "dark"]) {
       if (u.includes("/api/catalog")) return route.fulfill({ json: { tier: "free", freeDelayDays: 7, items, stories: [{ id: 1, author: "Malika", program: "GKS", year: 2026, text: "Motivatsion xatni erta boshlang." }] } });
       if (u.endsWith("/api/me")) return route.fulfill({ json: me });
       if (u.includes("/api/admin/opportunities")) return route.fulfill({ json: adminItems });
+      if (u.includes("/api/admin/sources")) return route.fulfill({ json: { items: [
+        { id: "globalsouth", name: "Global South Opportunities", url: "https://www.globalsouthopportunities.com/feed/", lastOkAt: "2026-11-02T00:00:00Z", lastItems: 10, lastError: "globalsouth: not an RSS or Atom feed", lastErrorAt: "2026-12-22T00:00:00Z", failures: 6, checkedAt: "2026-12-22T00:00:00Z" },
+        { id: "grantlar", name: "Grantlar.uz", url: "https://grantlar.uz/feed/", lastOkAt: "2026-12-22T00:00:00Z", lastItems: 10, lastError: null, lastErrorAt: null, failures: 0, checkedAt: "2026-12-22T00:00:00Z" }] } });
       if (u.includes("/api/admin/me")) return route.fulfill({ json: { email: "m" } });
       return route.continue(); });
     await page.goto(base + path); await page.waitForTimeout(500);

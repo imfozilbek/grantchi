@@ -4,8 +4,10 @@ import type { Router } from "./ai/router.js";
 import { fetchText, type FetchLike } from "./http.js";
 import { parseDevpost } from "./parsers/devpost.js";
 import { parseFeed } from "./parsers/rss.js";
+import { parseLinks, parsePage, parseSitemap } from "./parsers/html.js";
 import { parseTelegram } from "./parsers/telegram.js";
 import { extractArticleText } from "./parsers/text.js";
+import { parseZindi } from "./parsers/zindi.js";
 import type { State } from "./state.js";
 import type { Draft, RawItem, Source } from "./types.js";
 
@@ -29,6 +31,17 @@ export interface RunResult {
   pending: RawItem[];
   stats: Record<string, number>;
   sourceErrors: Record<string, string>;
+  /** One entry per source checked in this run, for the moderators' source health tab. */
+  sourceChecks: SourceCheck[];
+}
+
+export interface SourceCheck {
+  id: string;
+  name: string;
+  url: string;
+  ok: boolean;
+  items?: number;
+  error?: string;
 }
 
 export function normalizeUrl(url: string): string {
@@ -47,6 +60,10 @@ export function fingerprint(url: string): string {
   return createHash("sha256").update(normalizeUrl(url)).digest("hex").slice(0, 16);
 }
 
+export function itemFingerprint(item: RawItem): string {
+  return fingerprint(item.key ?? item.url);
+}
+
 export function isDue(source: Source, state: State, now: Date): boolean {
   const last = state.lastChecked[source.id];
   return !last || now.getTime() - Date.parse(last) >= source.everyHours * 3_600_000 - 5 * 60_000;
@@ -61,6 +78,14 @@ export async function fetchSource(source: Source, fetchImpl?: FetchLike): Promis
       return parseTelegram(body, source.id);
     case "devpost":
       return parseDevpost(body, source.id);
+    case "zindi":
+      return parseZindi(body, source.id);
+    case "page":
+      return parsePage(body, source);
+    case "links":
+      return parseLinks(body, source);
+    case "sitemap":
+      return parseSitemap(body, source);
   }
 }
 
@@ -82,6 +107,7 @@ export async function run(sources: Source[], state: State, router: Router | null
   const minPublished = opts.now.getTime() - opts.maxAgeDays * 86_400_000;
   const stats: Record<string, number> = { sources: 0, found: 0, fresh: 0, drafts: 0, notOpportunity: 0, expired: 0, aiFailed: 0 };
   const sourceErrors: Record<string, string> = {};
+  const sourceChecks: SourceCheck[] = [];
   const byId = new Map(sources.map((s) => [s.id, s]));
 
   // 1. Fetch due sources.
@@ -95,7 +121,7 @@ export async function run(sources: Source[], state: State, router: Router | null
       const fresh = items.filter(
         (it) =>
           it.url &&
-          !state.seen[fingerprint(it.url)] &&
+          !state.seen[itemFingerprint(it)] &&
           (!it.publishedAt || Date.parse(it.publishedAt) >= minPublished),
       );
       // newest first within a source
@@ -103,9 +129,11 @@ export async function run(sources: Source[], state: State, router: Router | null
       stats.found! += items.length;
       stats.fresh! += fresh.length;
       groups.push(fresh);
+      sourceChecks.push({ id: source.id, name: source.name, url: source.url, ok: true, items: items.length });
       log(`${source.id}: ${items.length} items, ${fresh.length} new`);
     } catch (e) {
       sourceErrors[source.id] = (e as Error).message;
+      sourceChecks.push({ id: source.id, name: source.name, url: source.url, ok: false, error: (e as Error).message });
       log(`${source.id}: ERROR ${(e as Error).message}`);
     }
   }
@@ -122,7 +150,7 @@ export async function run(sources: Source[], state: State, router: Router | null
       break;
     }
     const source = byId.get(item.sourceId)!;
-    const fp = fingerprint(item.url);
+    const fp = itemFingerprint(item);
     const enriched = source.fetchArticle ? await withArticle(item, opts.fetchImpl) : item;
     try {
       const { value: card, provider } = await router.complete(cardMessages(enriched, today), parseCard);
@@ -154,7 +182,7 @@ export async function run(sources: Source[], state: State, router: Router | null
     }
   }
 
-  return { drafts, processed, pending, stats, sourceErrors };
+  return { drafts, processed, pending, stats, sourceErrors, sourceChecks };
 }
 
 /** Replaces the feed excerpt with the article's full text when the page is reachable. */

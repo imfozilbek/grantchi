@@ -45,6 +45,70 @@ export const SOURCES: Source[] = [
   { id: "tg-joinyouthuz", name: "Grants and Opportunities", kind: "telegram", url: "https://t.me/s/joinyouthuz", everyHours: 24 },
   { id: "tg-opportunitiescircle", name: "Opportunities Circle (TG)", kind: "telegram", url: "https://t.me/s/opportunitiescircleofficial", everyHours: 24 },
 
+  { id: "tg-yqq", name: "Yoshlarni qo'llab-quvvatlash", kind: "telegram", url: "https://t.me/s/YQQUZB_KANAL", everyHours: 24 },
+  { id: "tg-grantsuzb", name: "GRANTS.UZ", kind: "telegram", url: "https://t.me/s/grantsuzb", everyHours: 48 },
+  // education-in-russia.com closed on 01.12.2026; the Russian government quota is announced here now
+  { id: "tg-educationinrussia", name: "Education in Russia (kvota)", kind: "telegram", url: "https://t.me/s/Educationin_Russia", everyHours: 24 },
+  { id: "tg-globalscholarship", name: "The Global Scholarship", kind: "telegram", url: "https://t.me/s/theglobalscholarship", everyHours: 24 },
+
+  // GrantGO: the sitemap lists every card with its last change
+  { id: "grantgo", name: "GrantGO", kind: "sitemap", url: "https://grantgo.uz/sitemap.xml", everyHours: 12, match: "/grant/", fetchArticle: true },
+
+  // Call for papers (computer science)
+  { id: "wikicfp", name: "WikiCFP", kind: "rss", url: "http://www.wikicfp.com/cfp/rss?cat=computer%20science", everyHours: 24, fetchArticle: true },
+
   // Competitions
   { id: "devpost", name: "Devpost", kind: "devpost", url: "https://devpost.com/api/hackathons?status[]=open&order_by=recently-added", everyHours: 24 },
+  { id: "zindi", name: "Zindi", kind: "zindi", url: "https://api.zindi.africa/v1/competitions", everyHours: 48 },
+
+  // Listing pages without a feed: each new matching link is one item (checked 22.12.2026)
+  { id: "turkiyeburslari", name: "Türkiye Bursları", kind: "links", url: "https://turkiyeburslari.gov.tr/en/announcements", everyHours: 72, match: "/announcements/[^/?]+-\\d+$", fetchArticle: true },
+  {
+    id: "scholars4dev",
+    name: "Scholars4Dev",
+    kind: "links",
+    url: "https://www.scholars4dev.com/",
+    everyHours: 24,
+    match: "^https://www\\.scholars4dev\\.com/[a-z0-9-]+/$",
+    exclude: "/(courses|scholarships-list|(uk|usa|canada|australia|europe|undergraduate|masters|phd)-scholarships|scholarships-in-[a-z-]+|top-[a-z0-9-]+|international-scholarships-for-women|science-engineering-technology-scholarships-for-international-students)/$",
+    fetchArticle: true,
+  },
+  { id: "mlh", name: "MLH (online)", kind: "links", url: "https://mlh.io/seasons/2027/events", everyHours: 72, match: "utm_campaign=events", textMatch: "digital|online", fetchArticle: true },
+  { id: "lablab", name: "lablab.ai", kind: "links", url: "https://lablab.ai/event", everyHours: 48, match: "lablab\\.ai/ai-hackathons/[^/?#]+$", maxLinks: 10, fetchArticle: true },
+  { id: "ethglobal", name: "ETHGlobal (online)", kind: "links", url: "https://ethglobal.com/events", everyHours: 72, match: "ethglobal\\.com/events/[a-z0-9-]+$", textMatch: "online", fetchArticle: true },
+  { id: "drivendata", name: "DrivenData", kind: "links", url: "https://www.drivendata.org/competitions/", everyHours: 72, match: "drivendata\\.org/competitions/\\d+/[^/]+/$", maxLinks: 10, fetchArticle: true },
+  { id: "aicrowd", name: "AIcrowd", kind: "links", url: "https://www.aicrowd.com/challenges", everyHours: 72, match: "aicrowd\\.com/challenges/[^/?#]+$", textExclude: "completed", maxLinks: 10, fetchArticle: true },
+  { id: "osce-jobs", name: "OSCE (internships)", kind: "links", url: "https://jobs.osce.org/vacancies", everyHours: 72, match: "/jobs/", textMatch: "intern|scholarship|fellow|junior professional", fetchArticle: true },
+
+  // Official programme pages without a feed: re-read weekly, sent to the AI only when the text changes
+  ...pages([
+    ["chevening", "Chevening", "https://www.chevening.org/scholarships/"],
+    ["gates-cambridge", "Gates Cambridge", "https://www.gatescambridge.org/apply/"],
+    ["rhodes", "Rhodes Scholarship", "https://www.rhodeshouse.ox.ac.uk/scholarships/applications/"],
+    ["knight-hennessy", "Knight-Hennessy Scholars", "https://knight-hennessy.stanford.edu/admission"],
+    ["schwarzman", "Schwarzman Scholars", "https://www.schwarzmanscholars.org/admissions/"],
+    ["yenching", "Yenching Academy", "https://yenchingacademy.pku.edu.cn/"],
+    ["eskas", "Swiss Government Excellence Scholarships", "https://www.sbfi.admin.ch/sbfi/en/home/education/scholarships-and-grants/swiss-government-excellence-scholarships.html"],
+    ["eiffel", "Eiffel Excellence Scholarship", "https://www.campusfrance.org/en/eiffel-scholarship-program-of-excellence"],
+    ["humboldt", "Humboldt Foundation", "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes"],
+    ["jjwbgsp", "Joint Japan/World Bank Graduate Scholarship", "https://www.worldbank.org/en/programs/scholarships"],
+    ["adb-jsp", "ADB-Japan Scholarship", "https://www.adb.org/work-with-us/careers/japan-scholarship-program"],
+    ["isdb", "IsDB Scholarships", "https://www.isdb.org/scholarships"],
+    ["jds", "JDS (Japan) for Uzbekistan", "https://www.jds-scholarship.org/country/uzbekistan/"],
+    ["mext", "MEXT (Study in Japan)", "https://www.studyinjapan.go.jp/en/planning/scholarships/mext-scholarships/"],
+    ["erasmus-mundus", "Erasmus Mundus", "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en"],
+    ["open-doors", "Open Doors olympiad (Russia)", "https://od.globaluni.ru/"],
+    ["itec", "ITEC courses (India)", "https://www.itecgoi.in/"],
+    ["mit-solve", "MIT Solve challenges", "https://solve.mit.edu/challenges"],
+    ["imagine-cup", "Microsoft Imagine Cup", "https://imaginecup.microsoft.com/"],
+    ["hult-prize", "Hult Prize", "https://www.hultprize.org/"],
+    ["techstars", "Techstars accelerators", "https://www.techstars.com/accelerators"],
+    ["seedstars", "Seedstars", "https://www.seedstars.com/"],
+    ["astana-hub", "Astana Hub programmes", "https://astanahub.com/en/service/"],
+  ]),
 ];
+
+/** Programme pages are checked weekly: calls open once a year and rarely change. */
+function pages(list: [id: string, name: string, url: string][]): Source[] {
+  return list.map(([id, name, url]) => ({ id, name, kind: "page", url, everyHours: 168 }));
+}

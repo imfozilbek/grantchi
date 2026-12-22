@@ -248,6 +248,31 @@ describe("link checks", () => {
   });
 });
 
+describe("source health", () => {
+  const internal = (body: unknown) =>
+    call("/api/internal/source-health", { method: "POST", body: JSON.stringify(body), headers: { authorization: "Bearer test-secret" } });
+
+  it("counts failures in a row and resets them when the source works again", async () => {
+    mockAccessCerts();
+    const a = { id: "feed-a", name: "Feed A", url: "https://a.example/feed" };
+    const b = { id: "feed-b", name: "Feed B", url: "https://b.example/feed" };
+    expect((await internal({ checks: [{ ...a, ok: "yes" }] })).status).toBe(400);
+    expect((await call("/api/internal/source-health", { method: "POST", body: JSON.stringify({ checks: [{ ...a, ok: true }] }) })).status).toBe(401);
+
+    await internal({ checks: [{ ...a, ok: true, items: 12 }, { ...b, ok: false, error: "HTTP 403" }] });
+    await internal({ checks: [{ ...b, ok: false, error: "HTTP 504" }] });
+    let list = (await (await admin("/api/admin/sources")).json()) as { items: { id: string; failures: number; lastError: string | null; lastItems: number | null }[] };
+    expect(list.items.map((i) => [i.id, i.failures])).toEqual([["feed-b", 2], ["feed-a", 0]]);
+    expect(list.items[0]!.lastError).toBe("HTTP 504");
+    expect(list.items[1]!.lastItems).toBe(12);
+
+    await internal({ checks: [{ ...b, ok: true, items: 3 }] });
+    list = (await (await admin("/api/admin/sources")).json()) as typeof list;
+    expect(list.items.find((i) => i.id === "feed-b")).toMatchObject({ failures: 0, lastItems: 3, lastError: "HTTP 504" });
+    expect((await call("/api/admin/sources")).status).toBe(401);
+  });
+});
+
 describe("scheduled", () => {
   it("expires approved opportunities past their deadline once a day", async () => {
     await ingest({ drafts: [draft({}, { deadline: "2026-11-01" }), draft({}, { deadline: "2027-01-01" })] });

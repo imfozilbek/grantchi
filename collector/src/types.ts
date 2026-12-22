@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export type SourceKind = "rss" | "telegram" | "devpost";
+export type SourceKind = "rss" | "telegram" | "devpost" | "zindi" | "page" | "links" | "sitemap";
 
 export interface Source {
   id: string;
@@ -11,6 +11,18 @@ export interface Source {
   everyHours: number;
   /** Fetch the item's page for full text (RSS feeds that only ship an excerpt). */
   fetchArticle?: boolean;
+  /** page: CSS selector of the part worth reading (default: main text). */
+  selector?: string;
+  /** links, sitemap: only URLs matching this regex. */
+  match?: string;
+  /** links: drop URLs matching this regex. */
+  exclude?: string;
+  /** links: only links whose text matches (case-insensitive). */
+  textMatch?: string;
+  /** links: drop links whose text matches (case-insensitive). */
+  textExclude?: string;
+  /** links: how many links to take from the page (default 15). */
+  maxLinks?: number;
 }
 
 /** One post/item as found in a source, before any AI processing. */
@@ -20,6 +32,10 @@ export interface RawItem {
   title: string;
   text: string;
   publishedAt: string | null;
+  /** What makes the item new, if not its URL (a watched page: URL plus text hash). */
+  key?: string;
+  /** The URL is the organiser's own page. */
+  official?: boolean;
 }
 
 export const OPPORTUNITY_TYPES = [

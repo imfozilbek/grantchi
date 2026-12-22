@@ -145,6 +145,20 @@
 | Seedstars | seedstars.com | нет | ✅ | стартап-программы для развивающихся рынков | профильный |
 | Astana Hub | astanahub.com/en/ | нет | ✅ 25.09.2026 | программы для стартапов Центральной Азии | региональный хаб |
 
+## Подключение к сборщику (22.12.2026)
+
+В `collector/src/sources.ts` — 69 источников. Из 97 строк списка подключены 67: 64 напрямую (RSS, Telegram, API, карта сайта, страница-список или страница программы с недельной проверкой) и 3 — Минвуз, Минпросвещения, Агентство по делам молодёжи — через свои Telegram-каналы. Ещё 2 записи сборщика — Telegram-каналы, которых нет в таблицах: квота РФ (сайт закрыт, см. ниже) и The Global Scholarship. Как читается каждый тип — в [collector/README.md](../collector/README.md).
+
+**Не подключены (30), и почему:**
+
+- **Защита от ботов (403/412/503):** CSC, DAAD, American Councils, British Council, Goethe-Institut, гранты делегации ЕС, EURAXESS, innovation.gov.uz, digital.uz, piima.uz. Их программы приходят через агрегаторы и Telegram-каналы.
+- **Сайт рисуется JavaScript, в HTML нет текста:** ICCR, EducationUSA, UN Volunteers, UN Careers, Devfolio.
+- **Нет стабильной страницы или страница не про возможности:** GKS (объявления на корейской доске без постоянных адресов), Erasmus+ NEO (erasmusplus.uz теперь архив), MAECI (404), UNICEF, UNITAR, EYUF (заглушка), Yoshlar Akademiyasi (домен не отвечает), Youth Opportunities (таймаут).
+- **Сознательно не берём:** Codeforces (регулярные раунды без заявок и дедлайнов — шум для каталога), EU Funding & Tenders (конкурсы для организаций, а не для молодёжи), WeMakeScholars и Impactpool (дублируют подключённые агрегаторы; в Impactpool в основном обычные вакансии), Google for Startups (RSS пуст).
+- **Нужен личный ключ API:** Kaggle, clist.by. Подключаются, если владелец получит бесплатный ключ.
+
+**Изменения с 27.09.2026:** education-in-russia.com закрыт с 01.12.2026, квота РФ теперь объявляется в @Educationin_Russia (подключён). Opportunities for Youth и Global South Opportunities включили JavaScript-проверку для ботов, лента Opportunity Desk отвечает 504. Эти три остаются в сборщике: если доступ вернётся, они заработают сами. Их состояние видно во вкладке админки «Manbalar».
+
 ## Отсеяно
 
 - **Блокируют ботов, без ленты:** scholarshipportal, mastersportal, phdportal, scholarshipdb, f6s, findaphd (403).

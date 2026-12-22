@@ -158,8 +158,48 @@ async function loadStories() {
   }
 }
 
+const day = (iso) => (iso ? iso.slice(0, 10) : "—");
+
+function renderSource(src) {
+  const node = document.getElementById("source").content.firstElementChild.cloneNode(true);
+  const name = node.querySelector(".source-name");
+  name.textContent = src.name;
+  name.href = src.url;
+  const state = node.querySelector(".state");
+  state.textContent = src.failures ? `${src.failures} marta ketma-ket xato` : "Ishlayapti";
+  state.classList.add(src.failures ? "flag" : "ok-text");
+  node.querySelector(".meta").textContent =
+    `Oxirgi muvaffaqiyat: ${day(src.lastOkAt)} · Topilgan yozuvlar: ${src.lastItems ?? "—"} · Tekshirildi: ${day(src.checkedAt)}`;
+  if (src.failures && src.lastError) {
+    const err = node.querySelector(".source-error");
+    err.textContent = `Xato (${day(src.lastErrorAt)}): ${src.lastError}`;
+    err.hidden = false;
+  }
+  return node;
+}
+
+async function loadSources() {
+  list.replaceChildren();
+  more.hidden = true;
+  msg.textContent = "Yuklanmoqda…";
+  try {
+    const data = await api("/api/admin/sources");
+    const failing = data.items.filter((s) => s.failures > 0).length;
+    const summary = document.createElement("p");
+    summary.className = "summary";
+    summary.textContent = `${data.items.length} ta manba · ${failing} tasi ishlamayapti`;
+    if (data.items.length) list.append(summary);
+    for (const src of data.items) list.append(renderSource(src));
+    empty.hidden = data.items.length > 0;
+    msg.textContent = "";
+  } catch (err) {
+    msg.textContent = `Xato: ${err.message}`;
+  }
+}
+
 async function load(reset) {
   if (status === "stories") return loadStories();
+  if (status === "sources") return loadSources();
   if (reset) {
     list.replaceChildren();
     cursor = null;
@@ -179,14 +219,25 @@ async function load(reset) {
   }
 }
 
-document.getElementById("tabs").addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-status]");
-  if (!b) return;
-  for (const x of e.currentTarget.children) x.classList.toggle("active", x === b);
+const tabs = document.getElementById("tabs");
+
+function selectTab(b) {
+  for (const x of tabs.children) {
+    x.classList.toggle("active", x === b);
+    x.setAttribute("aria-pressed", String(x === b));
+  }
   status = b.dataset.status;
   load(true);
+}
+
+tabs.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-status]");
+  if (!b) return;
+  history.replaceState(null, "", `#${b.dataset.status}`);
+  selectTab(b);
 });
 more.addEventListener("click", () => load(false));
 
 api("/api/admin/me").then((d) => (document.getElementById("me").textContent = d.email)).catch(() => {});
-load(true);
+// A tab can be opened by link: /admin/#sources
+selectTab(tabs.querySelector(`button[data-status="${CSS.escape(location.hash.slice(1))}"]`) ?? tabs.querySelector("button[data-status]"));

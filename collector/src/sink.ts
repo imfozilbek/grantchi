@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { FetchLike } from "./http.js";
+import type { SourceCheck } from "./pipeline.js";
 import type { Draft } from "./types.js";
 
 const BATCH = 20;
@@ -48,4 +49,22 @@ export async function reportUsage(
   });
   if (!res.ok) throw new Error(`usage report failed: HTTP ${res.status}`);
   return true;
+}
+
+const CHECKS_BATCH = 40;
+
+/** Reports which sources worked in this run, 40 per request (one D1 statement each). Skipped without the Worker. */
+export async function reportSources(checks: SourceCheck[], opts: { apiUrl?: string; secret?: string; fetchImpl?: FetchLike }): Promise<number> {
+  if (!opts.apiUrl || !opts.secret || checks.length === 0) return 0;
+  const fetchImpl = opts.fetchImpl ?? fetch;
+  for (let i = 0; i < checks.length; i += CHECKS_BATCH) {
+    const res = await fetchImpl(`${opts.apiUrl.replace(/\/$/, "")}/api/internal/source-health`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${opts.secret}` },
+      body: JSON.stringify({ checks: checks.slice(i, i + CHECKS_BATCH).map((c) => ({ ...c, error: c.error?.slice(0, 300) })) }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!res.ok) throw new Error(`source report failed: HTTP ${res.status}`);
+  }
+  return checks.length;
 }
