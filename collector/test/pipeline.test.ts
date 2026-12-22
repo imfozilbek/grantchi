@@ -54,6 +54,12 @@ describe("needsCheck", () => {
 });
 
 describe("providersFromEnv", () => {
+  it("adds a custom OpenAI-compatible endpoint only with both URL and key", () => {
+    expect(providersFromEnv({ CUSTOM_AI_KEY: "k" })).toEqual([]);
+    expect(providersFromEnv({ CUSTOM_AI_KEY: "k", CUSTOM_AI_BASE_URL: "http://localhost:8788/v1", CUSTOM_MODEL: "stub" })).toEqual([
+      { id: "custom", baseUrl: "http://localhost:8788/v1", apiKey: "k", model: "stub" },
+    ]);
+  });
   it("uses only providers with keys, in the requested order", () => {
     const ps = providersFromEnv({ GROQ_API_KEY: "g", GEMINI_API_KEY: "m", AI_PROVIDERS: "groq,gemini,mistral", GROQ_MODEL: "x" });
     expect(ps.map((p) => [p.id, p.model])).toEqual([

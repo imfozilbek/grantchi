@@ -35,11 +35,12 @@
 | `MISTRAL_API_KEY` | Mistral |
 | `GH_MODELS_TOKEN` | GitHub Models (токен с правом `models:read`) |
 | `OPENROUTER_API_KEY` | OpenRouter |
-| `CLOUDFLARE_AI_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` | Workers AI, всегда последний: квота общая на 5 проектов |
+| `CLOUDFLARE_AI_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` | Workers AI: квота общая на 5 проектов |
+| `CUSTOM_AI_KEY` + переменные `CUSTOM_AI_BASE_URL`, `CUSTOM_MODEL` | любой другой OpenAI-совместимый провайдер, без правки кода; последний в пуле |
 
 Модель любого провайдера меняется переменной `<ID>_MODEL`, например `GROQ_MODEL`. Порядок пула — `AI_PROVIDERS=groq,gemini`.
 
-Позже: `GRANTCHI_API_URL` (переменная) и `GRANTCHI_INGEST_SECRET` (секрет), когда появится Worker.
+Связь с Worker: `GRANTCHI_API_URL` (переменная) и `GRANTCHI_INGEST_SECRET` (секрет).
 
 ## Локальный запуск
 

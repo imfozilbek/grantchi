@@ -34,6 +34,8 @@ const DEFS: ProviderDef[] = [
     baseUrl: (env) => (env.CLOUDFLARE_ACCOUNT_ID ? `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/ai/v1` : null),
     model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
   },
+  // Any other OpenAI-compatible endpoint (a new free provider, or a local stub for testing), without a code change.
+  { id: "custom", keyEnv: "CUSTOM_AI_KEY", baseUrl: (env) => env.CUSTOM_AI_BASE_URL ?? null, model: "default" },
 ];
 
 /** Providers with keys, in pool order. AI_PROVIDERS="groq,gemini" reorders or narrows the pool. */
