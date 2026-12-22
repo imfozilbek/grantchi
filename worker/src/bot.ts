@@ -2,6 +2,16 @@ import { upsertUser } from "./app.js";
 import { HttpError, type Env, nowIso, readJson } from "./http.js";
 import { onPreCheckout, onSuccessfulPayment, type PreCheckout, type SuccessfulPayment } from "./premium.js";
 import { answer, botApi, escapeHtml, sendMessage, type InlineButton } from "./telegram.js";
+// The same file the Mini App reads as a static asset; bundled here for channel posts.
+import guides from "../public/app/guides.json";
+
+interface Guide {
+  id: string;
+  title: string;
+  minutes: number;
+  summary: string;
+  sections: { h?: string; p?: string[]; li?: string[] }[];
+}
 
 const appUrl = (env: Env, hash = "") => `${env.APP_URL ?? "https://grantchi.uz/app/"}${hash}`;
 const openAppButton = (env: Env, text = "Ilovani ochish", hash = ""): InlineButton[] => [{ text, web_app: { url: appUrl(env, hash) } }];
@@ -229,6 +239,31 @@ export async function postToChannel(id: number, env: Env) {
     parse_mode: "HTML",
     link_preview_options: { is_disabled: true },
     reply_markup: { inline_keyboard: [[{ text: "Batafsil va eslatma", url: `https://t.me/${env.BOT_USERNAME}?start=o${id}` }]] },
+  });
+  if (!res.ok) throw new HttpError(502, `telegram: ${res.description ?? "error"}`);
+  return { posted: true };
+}
+
+/** Channel post for a guide: title, summary and the first few tips, with the rest in the bot. */
+export function guidePost(g: Guide): string {
+  const tips = g.sections.find((s) => s.li?.length)?.li?.slice(0, 3) ?? [];
+  const lines = [`<b>Qo‘llanma: ${escapeHtml(g.title)}</b>`, "", escapeHtml(g.summary)];
+  if (tips.length) lines.push("", ...tips.map((t) => `• ${escapeHtml(t)}`));
+  lines.push("", `To‘liq qo‘llanma (${g.minutes} daqiqa) — botda, bepul.`);
+  return lines.join("\n");
+}
+
+/** POST /api/admin/guides/:id/post — sends a guide teaser to the channel with a deep link to the bot. */
+export async function postGuideToChannel(id: string, env: Env) {
+  if (!env.BOT_TOKEN || !env.CHANNEL_ID || !env.BOT_USERNAME) throw new HttpError(503, "channel is not configured");
+  const g = (guides as Guide[]).find((x) => x.id === id);
+  if (!g) throw new HttpError(404, "no such guide");
+  const res = await botApi(env.BOT_TOKEN, "sendMessage", {
+    chat_id: env.CHANNEL_ID,
+    text: guidePost(g),
+    parse_mode: "HTML",
+    link_preview_options: { is_disabled: true },
+    reply_markup: { inline_keyboard: [[{ text: "Qo‘llanmani o‘qish", url: `https://t.me/${env.BOT_USERNAME}?start=g${g.id}` }]] },
   });
   if (!res.ok) throw new HttpError(502, `telegram: ${res.description ?? "error"}`);
   return { posted: true };

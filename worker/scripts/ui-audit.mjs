@@ -19,7 +19,7 @@ const adminItems = { items: [{ id: 5, status: "draft", sourceId: "opportunitydes
 
 const pages = [
   ["app-home", "/app/#/"], ["app-catalog", "/app/#/catalog"], ["app-card", "/app/#/o/1"], ["app-locked", "/app/#/o/3"],
-  ["app-saved", "/app/#/saved"], ["app-profile", "/app/#/profile"], ["app-premium", "/app/#/premium"], ["app-guides", "/app/#/guides"], ["app-guide", "/app/#/g/motivatsion-xat"], ["landing", "/"], ["admin", "/admin/"], ["admin-sources", "/admin/#sources"],
+  ["app-saved", "/app/#/saved"], ["app-profile", "/app/#/profile"], ["app-premium", "/app/#/premium"], ["app-guides", "/app/#/guides"], ["app-guide", "/app/#/g/motivatsion-xat"], ["landing", "/"], ["admin", "/admin/"], ["admin-sources", "/admin/#sources"], ["admin-guides", "/admin/#guides"],
 ];
 const browser = await chromium.launch();
 const report = {};

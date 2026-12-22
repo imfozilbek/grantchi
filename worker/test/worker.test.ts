@@ -213,6 +213,27 @@ describe("channel posting", () => {
     const row = await env.DB.prepare("SELECT approved_at FROM opportunities WHERE id = ?").bind(id).first<{ approved_at: string | null }>();
     expect(row?.approved_at).toBeTruthy();
   });
+
+  it("posts a guide to the channel with a deep link to it", async () => {
+    mockAccessCerts();
+    const sent: Record<string, unknown>[] = [];
+    const real = globalThis.fetch;
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (url === `${ISSUER}/cdn-cgi/access/certs`) return Response.json(jwks);
+      if (url.startsWith("https://api.telegram.org/")) {
+        sent.push(JSON.parse(String(init?.body)));
+        return Response.json({ ok: true, result: {} });
+      }
+      return real(input, init);
+    });
+    expect((await admin("/api/admin/guides/no-such-guide/post", { method: "POST" })).status).toBe(404);
+    expect(await (await admin("/api/admin/guides/cv/post", { method: "POST" })).json()).toEqual({ posted: true });
+    expect(sent[0]).toMatchObject({ chat_id: "@grantchi_test", parse_mode: "HTML" });
+    expect(String(sent[0]?.text)).toContain("<b>Qo‘llanma: Stipendiya uchun CV</b>");
+    expect(JSON.stringify(sent[0]?.reply_markup)).toContain("https://t.me/grantchi_test_bot?start=gcv");
+    expect((await call("/api/admin/guides/cv/post", { method: "POST" })).status).toBe(401);
+  });
 });
 
 describe("link checks", () => {

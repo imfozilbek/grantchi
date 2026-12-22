@@ -11,6 +11,7 @@
   --warn-bg: #fff4d6;
   --warn-text: #7a5300;
   --ok-text: #1a7f37;
+  --on-accent: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -25,6 +26,7 @@
     --warn-bg: #3a2e10;
     --warn-text: #f2cc60;
     --ok-text: #4ac26b;
+    --on-accent: #0b1220;
   }
 }
 * { box-sizing: border-box; }
@@ -48,12 +50,12 @@ input, textarea, select { display: block; width: 100%; margin-top: 3px; min-heig
 .actions button, #more { border: 0; border-radius: 6px; min-height: 44px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; color: #fff; }
 .approve { background: var(--ok); }
 .reject { background: var(--bad); }
-#more { display: block; background: var(--accent); }
+#more { display: block; background: var(--accent); color: var(--on-accent); }
 .item.readonly .actions { display: none; }
 .item.readonly input, .item.readonly textarea, .item.readonly select { pointer-events: none; opacity: 0.8; }
 #msg { color: var(--muted); min-height: 1.4em; }
 .post-actions { display: flex; gap: 8px; margin-top: 4px; }
-.post { border: 0; border-radius: 6px; min-height: 44px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; color: #fff; background: var(--accent); }
+.post { border: 0; border-radius: 6px; min-height: 44px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; color: var(--on-accent); background: var(--accent); }
 .post-actions[hidden] { display: none; }
 .unpublish { border: 0; border-radius: 6px; min-height: 44px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; color: #fff; background: var(--bad); }
 .story-text { white-space: pre-wrap; margin: 0 0 10px; }
@@ -67,3 +69,4 @@ button:disabled { opacity: 0.5; cursor: default; }
 .ok-text { color: var(--ok-text); font-size: 13px; font-weight: 600; }
 .source-error { margin: 4px 0 0; font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
 .summary { color: var(--muted); margin: 0 0 8px; }
+.guide-title { font-size: 16px; margin: 0 0 4px; }

@@ -1,7 +1,7 @@
 import { decide, listForModeration, requireModerator, unpublish } from "./admin.js";
 import { listSourceHealth, saveSourceHealth } from "./sources.js";
 import { catalog, me, save, unsave, updateProfile, updateSaved } from "./app.js";
-import { postToChannel, setupBot, webhook } from "./bot.js";
+import { postGuideToChannel, postToChannel, setupBot, webhook } from "./bot.js";
 import { error, HttpError, json, type Env } from "./http.js";
 import { checkIngestSecret, ingestDrafts, ingestUsage, listApproved, saveLinkChecks } from "./ingest.js";
 import { createInvoice } from "./premium.js";
@@ -53,6 +53,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (method === "POST" && m) return json(await decide(Number(m[1]), request, env, moderator));
     const post = pathname.match(/^\/api\/admin\/opportunities\/(\d+)\/post$/);
     if (method === "POST" && post) return json(await postToChannel(Number(post[1]), env));
+    const guidePost = pathname.match(/^\/api\/admin\/guides\/([a-z0-9-]{1,40})\/post$/);
+    if (method === "POST" && guidePost) return json(await postGuideToChannel(guidePost[1]!, env));
     const unpub = pathname.match(/^\/api\/admin\/opportunities\/(\d+)\/unpublish$/);
     if (method === "POST" && unpub) return json(await unpublish(Number(unpub[1]), env, moderator));
     if (method === "GET" && pathname === "/api/admin/me") return json({ email: moderator });

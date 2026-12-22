@@ -18,6 +18,7 @@
     <button data-status="expired">Muddati o'tgan</button>
     <button data-status="broken">Havola ishlamayapti</button>
     <button data-status="stories">Hikoyalar</button>
+    <button data-status="guides">Qo‘llanmalar</button>
     <button data-status="sources">Manbalar</button>
   </nav>
   <main id="list"></main>
@@ -70,6 +71,16 @@
       <div class="actions">
         <button type="button" class="approve">Tasdiqlash</button>
         <button type="button" class="reject">Rad etish</button>
+      </div>
+    </article>
+  </template>
+
+  <template id="guide">
+    <article class="item">
+      <h2 class="guide-title"></h2>
+      <p class="meta"></p>
+      <div class="post-actions">
+        <button type="button" class="post">Kanalga yuborish</button>
       </div>
     </article>
   </template>

@@ -197,8 +197,45 @@ async function loadSources() {
   }
 }
 
+function renderGuide(g) {
+  const node = document.getElementById("guide").content.firstElementChild.cloneNode(true);
+  node.querySelector(".guide-title").textContent = g.title;
+  node.querySelector(".meta").textContent = `${g.summary} · ${g.minutes} daqiqa`;
+  const btn = node.querySelector(".post");
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    try {
+      await api(`/api/admin/guides/${encodeURIComponent(g.id)}/post`, { method: "POST" });
+      msg.textContent = `«${g.title}» kanalga yuborildi.`;
+    } catch (err) {
+      msg.textContent = `Xato: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  return node;
+}
+
+// Guides are the Mini App's static file; posting goes through the admin API.
+async function loadGuides() {
+  list.replaceChildren();
+  more.hidden = true;
+  msg.textContent = "Yuklanmoqda…";
+  try {
+    const res = await fetch("/app/guides.json");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const guides = await res.json();
+    for (const g of guides) list.append(renderGuide(g));
+    empty.hidden = guides.length > 0;
+    msg.textContent = "";
+  } catch (err) {
+    msg.textContent = `Xato: ${err.message}`;
+  }
+}
+
 async function load(reset) {
   if (status === "stories") return loadStories();
+  if (status === "guides") return loadGuides();
   if (status === "sources") return loadSources();
   if (reset) {
     list.replaceChildren();
