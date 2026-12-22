@@ -1,3 +1,5 @@
 node_modules/
 collector/out/
 collector/state/
+__pycache__/
+*.pyc
